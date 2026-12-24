@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Self Attendance Pro Icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.40)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.08)"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="135" cy="110" r="145" fill="rgba(255,255,255,0.14)"/>
+  <rect x="46" y="46" width="420" height="420" rx="88" fill="url(#glass)" stroke="rgba(255,255,255,0.48)" stroke-width="6"/>
+  <!-- Stylized Calendar Card -->
+  <rect x="116" y="136" width="280" height="256" rx="38" fill="rgba(255,255,255,0.95)"/>
+  <rect x="116" y="136" width="280" height="72" rx="38" fill="#0f172a"/>
+  <rect x="116" y="176" width="280" height="32" fill="#0f172a"/>
+  <!-- Calendar Rings -->
+  <rect x="176" y="106" width="24" height="58" rx="12" fill="#e2e8f0" stroke="#0f172a" stroke-width="6"/>
+  <rect x="312" y="106" width="24" height="58" rx="12" fill="#e2e8f0" stroke="#0f172a" stroke-width="6"/>
+  <!-- Checkmark inside Calendar -->
+  <path d="M188 298 L236 344 L330 248" fill="none" stroke="#059669" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Live Status Dot -->
+  <circle cx="388" cy="126" r="34" fill="#10b981" stroke="#ffffff" stroke-width="10"/>
+</svg>

@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0a990a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Attendance Simple" />
+<title>Self Attendance Simple v4.0 — Multi-Shop Calendar</title>
+<style>
+  /* =========================================================================
+     SIMPLE CLASSIC CALENDAR UI v4.0 (Clean, Fast, Offline-First)
+     Default = Crisp White Simple Light | Optional Auto Sun & Dark Themes
+     ========================================================================= */
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #94a3b8;
+    --grid-line: #64748b;
+    --soft-border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --accent: #008a00;
+    --accent-blue: #1d4ed8;
+    --nav-btn-bg: linear-gradient(180deg, #525c54 0%, #3a403b 100%);
+    --nav-btn-border: #07a307;
+    --present-bg: #02b502;
+    --present-fg: #072207;
+    --half-bg: #ff7300;
+    --half-fg: #1f0e00;
+    --absent-bg: #e53935;
+    --absent-fg: #ffffff;
+    --holiday-bg: #7c3aed;
+    --holiday-fg: #ffffff;
+    --leave-bg: #0284c7;
+    --leave-fg: #ffffff;
+    --weekoff-bg: #e2e8f0;
+    --weekoff-fg: #334155;
+    --wfh-bg: #0d9488;
+    --wfh-fg: #ffffff;
+    --sel-ring: #0022d6;
+    --shadow: 0 3px 14px rgba(15, 23, 42, 0.12);
+    --menu-shadow: 0 10px 34px rgba(15, 23, 42, 0.28);
+    --success: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --success-bg: #dcfce7;
+    --warn-bg: #fef3c7;
+    --danger-bg: #fee2e2;
+    --info-bg: #e0f2fe;
+    --input-bg: #f8fafc;
+    color-scheme: light;
+  }
+
+  body[data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-2: #1e293b;
+    --border: #475569;
+    --grid-line: #334155;
+    --soft-border: #263449;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-soft: #94a3b8;
+    --weekoff-bg: #1e293b;
+    --weekoff-fg: #cbd5e1;
+    --sel-ring: #38bdf8;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    --menu-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+    --success-bg: rgba(16,185,129,0.2);
+    --warn-bg: rgba(245,158,11,0.22);
+    --danger-bg: rgba(239,68,68,0.22);
+    --info-bg: rgba(56,189,248,0.2);
+    --input-bg: #0f172a;
+    color-scheme: dark;
+  }
+  body[data-theme="dark"] select option { background: #0f172a; color: #f8fafc; }
+  body[data-theme="sunrise"] { --bg: #fff7ed; --surface: #ffffff; --surface-2: #fffbeb; --accent: #c2410c; --nav-btn-border: #ea580c; }
+  body[data-theme="sunset"] {
+    --bg: #1f102e; --surface: #2e1842; --surface-2: #3b2053; --border: #6d4c8a; --grid-line: #5b3a76;
+    --soft-border: #4d3068; --text: #fff7ed; --text-muted: #fed7aa; --text-soft: #fdba74;
+    --weekoff-bg: #3b2053; --weekoff-fg: #fed7aa; --sel-ring: #fb923c; --input-bg: #231233;
+    --success-bg: rgba(16,185,129,0.22); --warn-bg: rgba(245,158,11,0.24); --danger-bg: rgba(239,68,68,0.24); --info-bg: rgba(251,146,60,0.2);
+    color-scheme: dark;
+  }
+  body[data-theme="sunset"] select option { background: #231233; color: #fff7ed; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+
+  .app-wrap { max-width: 520px; margin: 0 auto; min-height: 100vh; background: var(--surface); box-shadow: 0 0 28px rgba(15,23,42,0.08); position: relative; padding-bottom: 24px; }
+  @media (min-width: 720px) { .app-wrap { max-width: 680px; } }
+  .app-wrap.wide-view { max-width: 960px; }
+
+  /* Top App Bar (Matches screenshot) */
+  .appbar {
+    position: sticky; top: 0; z-index: 40;
+    height: 56px; padding: 0 6px;
+    background: var(--surface); border-bottom: 1px solid var(--soft-border);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .ab-left { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; }
+  .ab-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .ab-icon-btn {
+    border: none; background: transparent; color: var(--text); width: 40px; height: 40px;
+    border-radius: 50%; font-size: 21px; cursor: pointer; display: grid; place-items: center; position: relative; flex-shrink: 0;
+  }
+  .ab-icon-btn:active { background: var(--soft-border); }
+  .ab-title {
+    font-size: 19px; font-weight: 800; letter-spacing: -0.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer; display: flex; align-items: center; gap: 6px; min-width: 0;
+  }
+  .ab-title span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .year-chip {
+    border: 1px solid var(--soft-border); background: var(--surface-2); color: var(--text-muted);
+    border-radius: 8px; padding: 5px 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .bell-dot {
+    position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; border-radius: 999px;
+    background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 800; padding: 0 3px;
+    display: none; align-items: center; justify-content: center; border: 1.5px solid var(--surface);
+  }
+  .bell-dot.show { display: inline-flex; }
+
+  /* Thin Offline / Sync Ribbon */
+  .mini-strip {
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--warn-bg); color: var(--text); font-size: 11.5px; font-weight: 700;
+    padding: 6px 12px; border-bottom: 1px solid rgba(245,158,11,0.35);
+  }
+  .mini-strip.show { display: flex; }
+
+  /* Month Bar (Exact Screenshot Style: Green-outlined dark PREV / DEC 2026 / NEXT) */
+  .month-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 8px 7px; background: var(--surface);
+  }
+  .m-nav-btn {
+    background: var(--nav-btn-bg); color: #fff;
+    border: 2px solid var(--nav-btn-border); border-radius: 9px;
+    padding: 6px 12px; font-size: 13px; font-weight: 800; letter-spacing: 0.4px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.28);
+    min-width: 92px; justify-content: center;
+  }
+  .m-nav-btn .arr { color: #22c55e; font-size: 17px; line-height: 1; font-weight: 900; }
+  .m-nav-btn:active { transform: scale(0.96); }
+  .m-center-btn {
+    border: none; background: transparent; color: var(--text);
+    font-size: 21px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 8px;
+  }
+  .m-center-btn:active { background: var(--soft-border); }
+  .m-center-btn .caret { font-size: 12px; opacity: 0.75; }
+
+  /* Weekday Row & Full-Width Grid */
+  .dow-row {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    padding: 4px 2px 6px; text-align: center;
+    font-size: 13.5px; font-weight: 600; color: var(--text);
+    border-bottom: 1px solid var(--grid-line);
+  }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    border-left: 1px solid var(--grid-line);
+    background: var(--surface);
+  }
+  .cal-cell {
+    aspect-ratio: 1 / 1.02; min-height: 56px;
+    border-right: 1px solid var(--grid-line);
+    border-bottom: 1px solid var(--grid-line);
+    background: var(--surface);
+    color: var(--text);
+    position: relative; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding-top: 8px; user-select: none; overflow: hidden;
+    transition: filter .08s;
+  }
+  .cal-cell:active { filter: brightness(0.9); }
+  .cal-cell.empty { cursor: default; pointer-events: none; background: var(--surface); }
+  .cal-cell.st-present, .cal-cell.st-wfh { background: var(--present-bg); color: var(--present-fg); }
+  .cal-cell.st-wfh { background: var(--wfh-bg); color: var(--wfh-fg); }
+  .cal-cell.st-half { background: var(--half-bg); color: var(--half-fg); }
+  .cal-cell.st-absent { background: var(--absent-bg); color: var(--absent-fg); }
+  .cal-cell.st-holiday { background: var(--holiday-bg); color: var(--holiday-fg); }
+  .cal-cell.st-leave { background: var(--leave-bg); color: var(--leave-fg); }
+  .cal-cell.st-weekoff { background: var(--weekoff-bg); color: var(--weekoff-fg); }
+  .cal-cell.is-selected { box-shadow: inset 0 0 0 3.5px var(--sel-ring); z-index: 2; }
+  .cal-cell.is-today:not(.is-selected) { box-shadow: inset 0 0 0 2.5px #1d4ed8; }
+  .cal-num { font-size: 18px; font-weight: 600; line-height: 1.1; }
+  .cal-sub { font-size: 9px; font-weight: 700; opacity: 0.9; margin-top: 2px; max-width: 96%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .cal-ot-tri {
+    position: absolute; top: 0; right: 0; width: 0; height: 0;
+    border-top: 13px solid #facc15; border-left: 13px solid transparent;
+  }
+  .cal-ot-lbl {
+    position: absolute; bottom: 2px; left: 2px;
+    background: rgba(0,0,0,0.42); color: #fff; font-size: 8px; font-weight: 800;
+    padding: 1px 3px; border-radius: 3px; line-height: 1.1;
+  }
+  .cal-fest-dot {
+    position: absolute; bottom: 3px; right: 3px; font-size: 10px; line-height: 1;
+  }
+  .cal-live-dot {
+    position: absolute; top: 3px; left: 3px; width: 6px; height: 6px; border-radius: 50%;
+    background: #1d4ed8; border: 1px solid #fff;
+  }
+
+  /* Bottom Summary Card (Matches screenshot!) */
+  .summary-card {
+    margin: 10px 8px 8px; padding: 12px 13px;
+    background: var(--surface); border-radius: 10px;
+    border: 1px solid var(--soft-border); box-shadow: var(--shadow);
+  }
+  .sum-top-row {
+    display: flex; align-items: center; gap: 12px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--soft-border);
+    cursor: pointer;
+  }
+  .sum-ring { width: 58px; height: 58px; flex-shrink: 0; }
+  .sum-trend-txt { flex: 1; min-width: 0; }
+  .sum-trend-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+  .sum-trend-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sum-heading { text-align: center; font-size: 17px; font-weight: 500; margin: 10px 0 9px; color: var(--text); }
+  .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; align-items: center; }
+  .sum-item { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--text); }
+  .sum-sq { width: 20px; height: 20px; border-radius: 3px; flex-shrink: 0; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #fff; }
+  .sum-bottom-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--soft-border); flex-wrap: wrap;
+  }
+  .sum-pct-big { font-size: 16px; font-weight: 600; }
+  .sum-pay-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-top: 10px; padding: 8px 10px; border-radius: 8px;
+    background: var(--surface-2); border: 1px solid var(--soft-border); font-size: 12.5px;
+  }
+  .quick-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
+  }
+  .qb-btn {
+    border: 1px solid var(--soft-border); background: var(--surface-2); color: var(--text);
+    border-radius: 9px; padding: 8px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center;
+  }
+  .qb-btn.live-on { background: #dcfce7; border-color: #16a34a; color: #166534; }
+  .qb-btn.live-open { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+  .qb-btn:active { transform: scale(0.96); }
+
+  /* Floating Popup Context Menu (Exact Screenshot Style!) */
+  .ctx-backdrop { position: fixed; inset: 0; z-index: 80; display: none; background: rgba(0,0,0,0.08); }
+  .ctx-backdrop.open { display: block; }
+  .ctx-menu {
+    position: fixed; z-index: 90; width: 224px; max-height: 78vh; overflow-y: auto;
+    background: var(--surface); border-radius: 6px; box-shadow: var(--menu-shadow);
+    border: 1px solid var(--soft-border); padding: 4px 0; display: none;
+  }
+  .ctx-menu.open { display: block; animation: popIn .12s ease; }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .ctx-hdr { font-size: 11px; font-weight: 800; color: var(--text-soft); padding: 5px 14px 4px; border-bottom: 1px solid var(--soft-border); display: flex; justify-content: space-between; align-items: center; }
+  .ctx-row {
+    width: 100%; border: none; background: transparent; color: var(--text);
+    padding: 11px 14px; font-size: 15px; font-weight: 500; text-align: left;
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+  }
+  .ctx-row:hover, .ctx-row:active { background: var(--surface-2); }
+  .ctx-row .ic { width: 22px; text-align: center; font-size: 17px; flex-shrink: 0; }
+  .ctx-row .tri { margin-left: auto; font-size: 11px; color: var(--text-soft); }
+  .ctx-sep { height: 1px; background: var(--soft-border); margin: 3px 0; }
+  .ctx-back { background: var(--surface-2); font-size: 13px; font-weight: 700; color: var(--accent-blue); padding: 9px 14px; }
+
+  /* Overflow 3-dots menu */
+  .overflow-menu { position: fixed; top: 52px; right: 8px; z-index: 95; width: 235px; background: var(--surface); border-radius: 8px; box-shadow: var(--menu-shadow); border: 1px solid var(--soft-border); padding: 4px 0; display: none; max-height: 82vh; overflow-y: auto; }
+  .overflow-menu.open { display: block; animation: popIn .12s ease; }
+
+  /* General Sub-Views */
+  .view { display: none; }
+  .view.active { display: block; }
+  .pad { padding: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--soft-border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .card-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .muted { color: var(--text-soft); font-size: 12px; }
+
+  .btn { border: none; border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+  .btn:active { transform: scale(0.97); }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-blue { background: #2563eb; color: #fff; }
+  .btn-orange { background: #ea580c; color: #fff; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .btn-purple { background: #7c3aed; color: #fff; }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--soft-border); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .b-ok { background: var(--success-bg); color: var(--success); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-err { background: var(--danger-bg); color: var(--danger); }
+  .b-info { background: var(--info-bg); color: #0284c7; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13.5px; font-family: inherit; outline: none; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #2563eb; }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .check-row input { width: 17px; height: 17px; accent-color: #16a34a; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--soft-border); }
+  .toggle-row:last-child { border-bottom: none; }
+  .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #94a3b8; border-radius: 999px; cursor: pointer; transition: .2s; }
+  .slider:before { content: ""; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + .slider { background: #16a34a; }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  .shop-row-card {
+    background: var(--surface); border: 1px solid var(--soft-border); border-left: 5px solid #02b502;
+    border-radius: 12px; padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow); cursor: pointer;
+  }
+  .shop-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .shop-row-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .shop-row-stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .shop-row-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tab { border: 1px solid var(--soft-border); background: var(--surface-2); color: var(--text-muted); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  body[data-theme="dark"] .tab.active, body[data-theme="sunset"] .tab.active { background: #16a34a; border-color: #16a34a; }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+  th { text-align: left; padding: 8px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--soft-border); background: var(--surface-2); white-space: nowrap; }
+  td { padding: 8px; border-bottom: 1px solid var(--soft-border); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .chart-box { width: 100%; overflow-x: auto; }
+  .chart-box svg { width: 100%; height: auto; display: block; }
+  .pkv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .pkv { background: var(--surface-2); border: 1px solid var(--soft-border); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; }
+  .pkv .k { font-size: 10px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; }
+  .pkv .v { font-weight: 700; margin-top: 2px; overflow-wrap: anywhere; }
+
+  .year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 420px) { .year-grid { grid-template-columns: repeat(2, 1fr); } }
+  .yr-tile { background: var(--surface-2); border: 1px solid var(--soft-border); border-radius: 10px; padding: 9px; cursor: pointer; text-align: center; }
+  .yr-tile:active { background: var(--info-bg); }
+  .yr-tile.cur { border: 2px solid #16a34a; }
+
+  /* Modals */
+  .modal-bg { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.52); display: none; align-items: center; justify-content: center; padding: 12px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--surface); color: var(--text); border-radius: 16px; padding: 16px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+  .modal-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .modal-x { border: 1px solid var(--soft-border); background: var(--surface-2); color: var(--text); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+
+  .cam-wrap { margin-top: 8px; border-radius: 12px; overflow: hidden; background: #000; display: none; }
+  .cam-wrap.show { display: block; }
+  .cam-wrap video { width: 100%; display: block; }
+  .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--soft-border); }
+
+  .toast-wrap { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 250; display: flex; flex-direction: column; gap: 6px; pointer-events: none; width: max-content; max-width: 92vw; }
+  .toast { background: #0f172a; color: #fff; padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .toast.ok { background: #14532d; }
+  .toast.err { background: #7f1d1d; }
+  .toast.warn { background: #78350f; }
+
+  /* A4 Payslip */
+  .payslip-paper { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; padding: 20px; font-size: 12.5px; }
+  .ps-hd { display: flex; justify-content: space-between; gap: 10px; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
+  .ps-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; background: #f8fafc; padding: 9px 11px; border-radius: 8px; margin-bottom: 10px; font-size: 12px; }
+  .ps-tbl { width: 100%; border-collapse: collapse; min-width: 0; font-size: 12px; }
+  .ps-tbl th { background: #0f172a; color: #fff; padding: 6px 8px; border: 1px solid #0f172a; text-transform: uppercase; font-size: 10.5px; }
+  .ps-tbl td { border: 1px solid #cbd5e1; padding: 6px 8px; color: #0f172a; }
+  .ps-net { margin-top: 10px; background: #dcfce7; border: 2px solid #16a34a; border-radius: 8px; padding: 10px 13px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .ps-stamp { display: inline-block; border: 2px solid #16a34a; color: #16a34a; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 900; margin-top: 3px; }
+  .ps-stamp.partial { border-color: #d97706; color: #d97706; }
+  .ps-stamp.unpaid { border-color: #dc2626; color: #dc2626; }
+  .ps-pay3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; text-align: center; font-size: 11.5px; }
+  .ps-pay3 div { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; }
+  .ps-signs { display: flex; justify-content: space-between; margin-top: 32px; font-size: 11.5px; }
+  .ps-signs span { border-top: 1px dashed #64748b; padding-top: 4px; width: 150px; text-align: center; font-weight: 700; }
+
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .app-wrap { max-width: 100% !important; box-shadow: none !important; padding: 0 !important; }
+    .appbar, .mini-strip, .no-print, .ctx-backdrop, .ctx-menu, .overflow-menu, .modal-bg, .toast-wrap { display: none !important; }
+    .view { display: none !important; }
+    #view-salary { display: block !important; }
+    #sal-tabs, #sal-actions, #sal-ledger-wrap, #sal-config-wrap { display: none !important; }
+    .payslip-paper { border: none !important; padding: 6px !important; }
+    @page { size: A4; margin: 12mm; }
+  }
+</style>
+</head>
+<body data-theme="light">
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="ctx-backdrop" id="ctxBackdrop" onclick="closeAllMenus()"></div>
+
+<div class="app-wrap" id="appWrap">
+  <!-- TOP APP BAR -->
+  <header class="appbar no-print">
+    <div class="ab-left">
+      <button class="ab-icon-btn" id="btnBack" onclick="onBackTap()" title="Back / All Shops">←</button>
+      <div class="ab-title" onclick="onTitleTap()">
+        <span id="hdrIcon">💻</span>
+        <span class="nm" id="hdrTitle">ApnaSuhil Digital Point</span>
+      </div>
+    </div>
+    <div class="ab-right">
+      <button class="year-chip" id="btnYearChip" onclick="openYearModal()">▦ <span id="hdrYear">2026</span></button>
+      <button class="ab-icon-btn" id="btnNotifTop" onclick="openView('notifications')" title="Notifications" style="width:34px;font-size:18px;">
+        🔔<span class="bell-dot" id="topBellDot">0</span>
+      </button>
+      <button class="ab-icon-btn" onclick="toggleOverflowMenu()" title="More Menu">⋮</button>
+    </div>
+  </header>
+
+  <div class="mini-strip no-print" id="miniStrip">
+    <span id="miniStripTxt">Offline — data device par safe hai.</span>
+    <button class="btn btn-green btn-sm" id="btnMiniSync" onclick="flushOfflineSync(false)" style="display:none;padding:3px 9px;font-size:11px;">Sync</button>
+  </div>
+
+  <!-- 3-DOTS OVERFLOW MENU -->
+  <div class="overflow-menu" id="overflowMenu">
+    <button class="ctx-row" onclick="closeAllMenus();openView('shops')"><span class="ic">🏪</span>All Shops / Works</button>
+    <button class="ctx-row" onclick="closeAllMenus();openLivePunchModal()"><span class="ic">📍</span>Live Punch (GPS/Photo)</button>
+    <button class="ctx-row" onclick="closeAllMenus();openView('salary')"><span class="ic">💰</span>Salary, Advance &amp; Slip</button>
+    <button class="ctx-row" onclick="closeAllMenus();openView('graphs')"><span class="ic">📊</span>Monthly Trends / Graphs</button>
+    <button class="ctx-row" onclick="closeAllMenus();openView('panchang')"><span class="ic">🪔</span>Panchang &amp; Tyohar</button>
+    <button class="ctx-row" onclick="closeAllMenus();openView('notifications')"><span class="ic">🔔</span>Notifications &amp; Alerts</button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-row" onclick="closeAllMenus();autoMarkFestivalHolidays()"><span class="ic">🎉</span>Mark Festival Holidays</button>
+    <button class="ctx-row" onclick="closeAllMenus();autoMarkWeekOffs()"><span class="ic">🛋️</span>Mark Weekly Offs</button>
+    <button class="ctx-row" onclick="closeAllMenus();exportMonthlyCsv()"><span class="ic">⬇️</span>Export CSV (Excel)</button>
+    <button class="ctx-row" onclick="closeAllMenus();openView('settings')"><span class="ic">⚙️</span>Settings &amp; Drive Backup</button>
+  </div>
+
+  <!-- FLOATING DATE CONTEXT MENU (Exact Screenshot Style!) -->
+  <div class="ctx-menu" id="ctxMenu"></div>
+
+  <!-- ================= VIEW 1: SIMPLE CALENDAR (DEFAULT HOME) ================= -->
+  <section class="view active" id="view-calendar">
+    <div class="month-bar">
+      <button class="m-nav-btn" onclick="shiftMonth(-1)"><span class="arr">‹</span> PREV</button>
+      <button class="m-center-btn" onclick="openMonthPickerModal()">
+        <span id="calMonthLabel">DEC 2026</span>
+        <span class="caret">▼</span>
+      </button>
+      <button class="m-nav-btn" onclick="shiftMonth(1)">NEXT <span class="arr">›</span></button>
+    </div>
+
+    <div class="dow-row">
+      <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+
+    <!-- BOTTOM SUMMARY CARD -->
+    <div class="summary-card">
+      <div class="sum-top-row" onclick="openView('graphs')">
+        <svg class="sum-ring" viewBox="0 0 64 64" id="sumRingSvg"></svg>
+        <div class="sum-trend-txt">
+          <div class="sum-trend-title">📊 Monthly trends ›</div>
+          <div class="sum-trend-sub" id="sumTrendSub">vs last month: —</div>
+        </div>
+      </div>
+
+      <div class="sum-heading">Attendance for the month</div>
+      <div class="sum-grid">
+        <div class="sum-item"><span class="sum-sq" style="background:var(--present-bg);"></span><span id="sumPresent">Present : 0</span></div>
+        <div class="sum-item"><span class="sum-sq" style="background:var(--absent-bg);"></span><span id="sumAbsent">Absent : 0</span></div>
+        <div class="sum-item"><span class="sum-sq" style="background:var(--half-bg);"></span><span id="sumHalf">Half Days : 0</span></div>
+        <div class="sum-item"><span class="sum-sq" style="background:#16a34a;">OT</span><span id="sumOT">OverTime : 0h</span></div>
+      </div>
+
+      <div class="sum-bottom-row">
+        <div class="sum-pct-big" id="sumPct">Percentage : 0.00%</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="sumExtraBadges"></div>
+      </div>
+
+      <div class="sum-pay-line" onclick="openView('salary')" style="cursor:pointer;">
+        <span id="sumPayNet"><b>Net:</b> ₹0</span>
+        <span id="sumPayPaid" style="color:var(--success);"><b>Paid:</b> ₹0</span>
+        <span id="sumPayDue" style="color:var(--danger);"><b>Due:</b> ₹0</span>
+        <span class="badge b-info" id="sumPayBadge">UNPAID</span>
+      </div>
+
+      <div class="quick-bar">
+        <button class="qb-btn" id="qbLiveBtn" onclick="openLivePunchModal()"><span>📍</span><span id="qbLiveTxt">Live Punch</span></button>
+        <button class="qb-btn" onclick="openPayModal(state.activeShopId)"><span>💸</span><span>Pay / Adv</span></button>
+        <button class="qb-btn" onclick="openView('salary')"><span>🧾</span><span>Payslip</span></button>
+        <button class="qb-btn" onclick="openView('panchang')"><span>🪔</span><span>Panchang</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 2: SHOPS / WORKS LIST ================= -->
+  <section class="view pad" id="view-shops">
+    <div class="card">
+      <div class="card-title">
+        <span>🏪 All Shops / Works (<span id="shopsCountTxt">1</span>)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-green btn-sm" onclick="openShopModal()">+ Add Shop</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadDemoFiveShops()">Demo 5</button>
+        </div>
+      </div>
+      <div class="muted" id="shopsTotalLine" style="margin-bottom:4px;"></div>
+    </div>
+    <div id="shopsListWrap"></div>
+  </section>
+
+  <!-- ================= VIEW 3: GRAPHS & MONTHLY TRENDS ================= -->
+  <section class="view pad" id="view-graphs">
+    <div class="tabs">
+      <button class="tab active" id="gTabActive" onclick="setGraphScope('active')">Active Shop</button>
+      <button class="tab" id="gTabAll" onclick="setGraphScope('all')">All Shops Compare</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="gCompTitle">Shop-wise Net vs Paid vs Due</span></div>
+      <div class="chart-box" id="gCompBox"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Attendance Breakdown</span><span class="muted" id="gDonutSub">—</span></div>
+      <div class="chart-box" id="gDonutBox" style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Daily Hours / Status</span><span class="muted">Tap bar to edit</span></div>
+      <div class="chart-box" id="gDailyBox"></div>
+      <div class="muted" id="gDailyTip" style="margin-top:6px;">Hover/tap a day bar to inspect.</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span id="gYearlyTitle">12-Month Net vs Paid</span></div>
+      <div class="chart-box" id="gYearlyBox"></div>
+      <div class="muted" id="gYearlyTip" style="margin-top:6px;">Blue = Net Payable, Green = Paid.</div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 4: SALARY, ADVANCE, FULL PAY & PAYSLIP ================= -->
+  <section class="view pad" id="view-salary">
+    <div class="tabs no-print" id="sal-tabs">
+      <button class="tab active" data-st="slip" onclick="switchSalTab('slip',this)">🧾 Payslip</button>
+      <button class="tab" data-st="ledger" onclick="switchSalTab('ledger',this)">💸 Adv / Full Pay</button>
+      <button class="tab" data-st="config" onclick="switchSalTab('config',this)">⚙️ Pay Rate</button>
+      <button class="tab" id="btnSalScope" onclick="togglePayslipScope()" style="margin-left:auto;">Scope: Shop</button>
+    </div>
+
+    <div id="sal-slip-wrap">
+      <div class="card no-print" id="sal-actions" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;">
+        <button class="btn btn-green btn-sm" onclick="openPayModal(state.activeShopId)">💸 Record / Full Pay</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-blue btn-sm" onclick="window.print()">🖨️ Print / PDF</button>
+          <button class="btn btn-green btn-sm" onclick="sharePayslipWhatsApp()">📲 WhatsApp</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyPayslipText()">📋 Copy</button>
+          <button class="btn btn-ghost btn-sm" onclick="downloadPayslipTxt()">⬇️ .TXT</button>
+        </div>
+      </div>
+      <div class="payslip-paper" id="payslipPaper"></div>
+    </div>
+
+    <div id="sal-ledger-wrap" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>Add Advance / Payment / Bonus</span><button class="btn btn-green btn-sm" onclick="openPayModal(state.activeShopId)">⚡ Full Balance</button></div>
+        <div class="form-grid">
+          <div class="field"><label>Date</label><input type="date" id="advDate" /></div>
+          <div class="field"><label>For Salary Month</label><input type="month" id="advSalMonth" /></div>
+          <div class="field"><label>Type</label><select id="advType"><option value="advance">Advance Taken (-₹)</option><option value="payment">Salary Payment (Paid)</option><option value="bonus">Bonus / Incentive (+₹)</option><option value="repayment">Reimbursement (+₹)</option><option value="deduction">Fine / Deduction (-₹)</option></select></div>
+          <div class="field"><label>Mode</label><select id="advMode"><option>UPI / PhonePe / GPay</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div>
+          <div class="field"><label>Amount (₹)</label><input type="number" id="advAmt" min="1" /></div>
+          <div class="field"><label>Note</label><input type="text" id="advNote" placeholder="e.g. Paid full" /></div>
+        </div>
+        <div style="margin-top:10px;"><button class="btn btn-green btn-sm" onclick="addAdvanceEntry()">+ Save Entry</button></div>
+      </div>
+      <div class="card"><div class="card-title"><span>Ledger (<span id="advMonthLbl"></span>)</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Shop</th><th>Type</th><th>Mode</th><th class="num">Amount</th><th>Note</th><th></th></tr></thead><tbody id="advTbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="sal-config-wrap" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>Pay Rules — <span id="salCfgShop"></span></span></div>
+        <div class="form-grid">
+          <div class="field"><label>Calculation Basis</label><select id="salPayType" onchange="toggleSalBasis()"><option value="monthly">Month-wise (Fixed)</option><option value="daily">Per-Day-wise (Daily Rate)</option></select></div>
+          <div class="field" id="salDailyWrap"><label>Per-Day Rate (₹)</label><input type="number" id="salDailyRate" min="0" /></div>
+          <div class="field sal-mo"><label>Basic Salary (₹/mo)</label><input type="number" id="salBasic" min="0" /></div>
+          <div class="field sal-mo"><label>HRA (₹/mo)</label><input type="number" id="salHra" min="0" /></div>
+          <div class="field sal-mo"><label>DA / Other (₹/mo)</label><input type="number" id="salOther" min="0" /></div>
+          <div class="field sal-mo"><label>Divisor</label><select id="salDivisor"><option value="calendar">Actual Month Days</option><option value="30">Fixed 30</option><option value="26">Fixed 26</option></select></div>
+          <div class="field"><label>OT Rate (₹/hr, 0=Auto 1.5×)</label><input type="number" id="salOtFixed" min="0" /></div>
+          <div class="field"><label>Late Penalty (₹ / late)</label><input type="number" id="salLateFixed" min="0" /></div>
+          <div class="field"><label>PF / Tax (₹/mo)</label><input type="number" id="salPf" min="0" /></div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;">
+          <label class="check-row"><input type="checkbox" id="salPaidHol" /> Paid Holiday</label>
+          <label class="check-row"><input type="checkbox" id="salPaidWO" /> Paid Week Off</label>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-green btn-sm" onclick="saveSalaryConfig()">💾 Save Pay Rules</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 5: PANCHANG & FESTIVALS ================= -->
+  <section class="view pad" id="view-panchang">
+    <div class="card">
+      <div class="card-title"><span id="pnDateTitle">Aaj ka Panchang</span><input type="date" id="pnDateInput" onchange="renderPanchangView(this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);" /></div>
+      <div id="pnFests" style="margin-bottom:8px;"></div>
+      <div class="pkv-grid" id="pnGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🎊 Tyohar, Holidays &amp; Vrat</span>
+        <div style="display:flex;gap:6px;">
+          <select id="pnYearSel" onchange="renderPanchangFestList()" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);"><option>2025</option><option selected>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select>
+          <button class="btn btn-green btn-sm" onclick="openFestModal()">+ Custom</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Festival / Vrat</th><th>Type</th><th>Tithi</th><th></th></tr></thead><tbody id="pnFestTbody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 6: NOTIFICATIONS ================= -->
+  <section class="view pad" id="view-notifications">
+    <div class="card">
+      <div class="card-title"><span>🔔 Alerts &amp; Reminders</span><div style="display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" onclick="markAllNotifsRead()">Read All</button><button class="btn btn-red btn-sm" onclick="clearAllNotifs()">Clear</button></div></div>
+      <div id="notifListWrap"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>⏰ Reminder Settings</span></div>
+      <div class="toggle-row"><div><b>Notifications ON/OFF</b></div><label class="switch"><input type="checkbox" id="nEnabled" /><span class="slider"></span></label></div>
+      <div class="toggle-row"><div><b>Sound Chime</b></div><label class="switch"><input type="checkbox" id="nSound" /><span class="slider"></span></label></div>
+      <div class="toggle-row"><div><b>Festival &amp; Due Alerts</b></div><label class="switch"><input type="checkbox" id="nAlerts" /><span class="slider"></span></label></div>
+      <div class="toggle-row"><div><b>Browser Push</b><div class="muted" id="nPushState">—</div></div><button class="btn btn-blue btn-sm" onclick="reqPushPerm()">Allow</button></div>
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="field"><label>Punch-In Time</label><input type="time" id="nInTime" /></div>
+        <div class="field"><label>Punch-Out Time</label><input type="time" id="nOutTime" /></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-green btn-sm" onclick="saveNotifSettings()">💾 Save</button>
+        <button class="btn btn-ghost btn-sm" onclick="testNotif()">🔔 Test</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 7: SETTINGS & DRIVE BACKUP ================= -->
+  <section class="view pad" id="view-settings">
+    <div class="card">
+      <div class="card-title"><span>🎯 Attendance &amp; Display Settings</span></div>
+      <div class="toggle-row"><div><b>Live Mode (GPS + Photo)</b><div class="muted">OFF karne par sirf Manual mode chalega</div></div><label class="switch"><input type="checkbox" id="stLive" /><span class="slider"></span></label></div>
+      <div class="toggle-row"><div><b>GPS Location Capture</b><div class="muted">Live attendance ke saath coordinates</div></div><label class="switch"><input type="checkbox" id="stGps" /><span class="slider"></span></label></div>
+      <div class="toggle-row"><div><b>Selfie Camera Photo</b><div class="muted">Live punch ke saath photo (Offline + Drive)</div></div><label class="switch"><input type="checkbox" id="stSelfie" /><span class="slider"></span></label></div>
+      <div class="toggle-row"><div><b>Show Festival/Tithi Dot</b><div class="muted">Calendar cell corner me tiny 🪔 dot</div></div><label class="switch"><input type="checkbox" id="stShowFest" /><span class="slider"></span></label></div>
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="field"><label>Theme</label><select id="stTheme" onchange="changeThemeInstant(this.value)"><option value="light">Simple Light (Default)</option><option value="auto">Auto (Sunrise/Sunset/Night)</option><option value="dark">Dark Mode</option><option value="sunrise">Sunrise Warm</option><option value="sunset">Sunset</option></select></div>
+        <div class="field"><label>Your Name</label><input type="text" id="stName" /></div>
+        <div class="field"><label>Phone</label><input type="text" id="stPhone" /></div>
+        <div class="field"><label>Bank / UPI</label><input type="text" id="stBank" /></div>
+        <div class="field"><label>City (Panchang)</label>
+          <select id="stCity" onchange="applyCityPreset()">
+            <option value="24.06,82.65,Waidhan / Singrauli (MP)">Waidhan / Singrauli (MP)</option>
+            <option value="28.61,77.21,New Delhi">New Delhi</option><option value="19.08,72.88,Mumbai (MH)">Mumbai</option>
+            <option value="25.32,82.97,Varanasi (UP)">Varanasi</option><option value="26.85,80.95,Lucknow (UP)">Lucknow</option>
+            <option value="25.59,85.14,Patna (BR)">Patna</option><option value="23.26,77.41,Bhopal (MP)">Bhopal</option>
+            <option value="22.72,75.86,Indore (MP)">Indore</option><option value="26.91,75.79,Jaipur (RJ)">Jaipur</option>
+            <option value="22.57,88.36,Kolkata (WB)">Kolkata</option><option value="12.97,77.59,Bengaluru (KA)">Bengaluru</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px;"><button class="btn btn-green btn-sm" onclick="saveGeneralSettings()">💾 Save Settings</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>☁️ Google Drive Auto Backup (Code.gs v4.0)</span></div>
+      <div class="field"><label>Apps Script Web App URL</label><input type="url" id="stGasUrl" placeholder="https://script.google.com/macros/s/XXXX/exec" /></div>
+      <label class="check-row" style="margin:8px 0;"><input type="checkbox" id="stAutoSync" /> Auto-sync when online</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-blue btn-sm" onclick="saveGasAndTest()">Save &amp; Test</button>
+        <button class="btn btn-green btn-sm" onclick="pushAllToCloud(false)">Push All</button>
+        <button class="btn btn-ghost btn-sm" onclick="pullAllFromCloud()">Pull Sheet</button>
+        <button class="btn btn-orange btn-sm" onclick="triggerDriveBackupNow()">Backup Drive</button>
+      </div>
+      <div class="muted" id="cloudStatusTxt" style="margin-top:8px;">Offline local mode active.</div>
+      <div id="offlineHealthTxt" class="muted" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>💾 Offline Backup &amp; Shifts</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn btn-green btn-sm" onclick="downloadJsonBackup()">⬇️ Full JSON</button>
+        <button class="btn btn-blue btn-sm" onclick="exportAllShopsCsv()">⬇️ All Shops CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('restoreInp').click()">⬆️ Restore</button>
+        <input type="file" id="restoreInp" accept=".json" style="display:none;" onchange="handleRestoreFile(event)" />
+        <button class="btn btn-ghost btn-sm" onclick="loadSampleDecData()">🧪 Sample Data</button>
+        <button class="btn btn-red btn-sm" onclick="resetAllData()">Reset</button>
+      </div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">Shift Presets:</div>
+      <div id="shiftChipsWrap" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input type="text" id="newShName" placeholder="Shift name" style="flex:1;min-width:110px;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);" />
+        <input type="time" id="newShStart" value="09:00" style="padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);" />
+        <input type="time" id="newShEnd" value="18:00" style="padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);" />
+        <button class="btn btn-green btn-sm" onclick="addShiftPreset()">+ Shift</button>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:11.5px;color:var(--text-soft);padding:6px 0;">&copy; 2026 <strong>ApnaSuhil Digital Point</strong> • Self Attendance Simple v4.0</div>
+  </section>
+</div>
+
+<!-- ================= MODALS ================= -->
+<!-- Month/Year Picker -->
+<div class="modal-bg" id="monthPickerModal"><div class="modal" style="max-width:340px;">
+  <div class="modal-hd"><b>Select Month &amp; Year</b><button class="modal-x" onclick="closeModal('monthPickerModal')">×</button></div>
+  <input type="month" id="mpInput" style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);" />
+  <div style="display:flex;justify-content:space-between;margin-top:12px;">
+    <button class="btn btn-ghost btn-sm" onclick="jumpToToday();closeModal('monthPickerModal')">Today</button>
+    <button class="btn btn-green btn-sm" onclick="applyMonthPicker()">Go</button>
+  </div>
+</div></div>
+
+<!-- Year Overview -->
+<div class="modal-bg" id="yearModal"><div class="modal" style="max-width:520px;">
+  <div class="modal-hd"><b>▦ Year Overview — <span id="yrModNum">2026</span></b><div style="display:flex;gap:5px;"><button class="btn btn-ghost btn-sm" onclick="shiftModalYear(-1)">‹</button><button class="btn btn-ghost btn-sm" onclick="shiftModalYear(1)">›</button><button class="modal-x" onclick="closeModal('yearModal')">×</button></div></div>
+  <div class="year-grid" id="yearGridWrap"></div>
+</div></div>
+
+<!-- Quick OT Dialog -->
+<div class="modal-bg" id="otModal"><div class="modal" style="max-width:340px;">
+  <div class="modal-hd"><b>🕒+ OverTime (<span id="otDateLbl"></span>)</b><button class="modal-x" onclick="closeModal('otModal')">×</button></div>
+  <div class="field"><label>OverTime Hours (e.g. 2 or 1.5)</label><input type="number" id="otHoursInp" step="0.5" min="0" value="2" /></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('otHoursInp').value=1">1h</button>
+    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('otHoursInp').value=2">2h</button>
+    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('otHoursInp').value=3">3h</button>
+    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('otHoursInp').value=4">4h</button>
+    <button class="btn btn-red btn-sm" onclick="document.getElementById('otHoursInp').value=0">Clear OT</button>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('otModal')">Cancel</button>
+    <button class="btn btn-green btn-sm" onclick="saveOtModal()">Save OT</button>
+  </div>
+</div></div>
+
+<!-- In/Out Time & Note Dialog -->
+<div class="modal-bg" id="timeModal"><div class="modal" style="max-width:390px;">
+  <div class="modal-hd"><b>🕒 In / Out &amp; Details (<span id="tmDateLbl"></span>)</b><button class="modal-x" onclick="closeModal('timeModal')">×</button></div>
+  <div class="form-grid">
+    <div class="field"><label>In Time</label><input type="time" id="tmIn" /></div>
+    <div class="field"><label>Out Time</label><input type="time" id="tmOut" /></div>
+    <div class="field"><label>Break (min)</label><input type="number" id="tmBreak" min="0" value="0" /></div>
+    <div class="field"><label>Shift</label><select id="tmShift" onchange="applyTmShift()"></select></div>
+    <div class="field"><label>Bonus (+₹)</label><input type="number" id="tmBonus" min="0" value="0" /></div>
+    <div class="field"><label>Penalty (-₹)</label><input type="number" id="tmDeduct" min="0" value="0" /></div>
+  </div>
+  <div class="field" style="margin-top:9px;"><label>Note / Remarks</label><textarea id="tmNote" rows="2" placeholder="Optional note..."></textarea></div>
+  <div id="tmMeta" class="muted" style="margin-top:6px;"></div>
+  <div id="tmSelfies" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('timeModal')">Cancel</button>
+    <button class="btn btn-green btn-sm" onclick="saveTimeModal()">Save</button>
+  </div>
+</div></div>
+
+<!-- Live Punch (GPS + Selfie) Modal -->
+<div class="modal-bg" id="liveModal"><div class="modal" style="max-width:400px;">
+  <div class="modal-hd"><b>📍 Live Attendance — <span id="lvShopLbl"></span></b><button class="modal-x" onclick="stopCam();closeModal('liveModal')">×</button></div>
+  <div id="lvOffBox" style="display:none;padding:10px;border-radius:10px;background:var(--warn-bg);margin-bottom:8px;font-size:12.5px;">
+    Live Mode Settings se OFF hai. <button class="btn btn-green btn-sm" onclick="quickEnableLive()" style="margin-left:6px;">Turn ON</button>
+  </div>
+  <div id="lvOnBox">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;" id="lvBadges"></div>
+    <div class="muted" id="lvGpsLine" style="margin-bottom:8px;padding:7px 9px;border-radius:8px;background:var(--surface-2);">GPS ready</div>
+    <div id="lvCamBox" style="margin-bottom:8px;">
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn btn-blue btn-sm" onclick="startLiveCam()">📸 Open Camera</button>
+        <button class="btn btn-ghost btn-sm" id="lvClearPic" style="display:none;" onclick="clearLivePic()">Clear</button>
+        <span class="muted" id="lvPicStat"></span>
+      </div>
+      <div class="cam-wrap" id="lvCamWrap"><video id="lvVideo" autoplay playsinline muted></video><div style="padding:7px;display:flex;gap:6px;background:rgba(0,0,0,0.7);"><button class="btn btn-green btn-sm" onclick="snapLivePic()">Capture</button><button class="btn btn-ghost btn-sm" onclick="stopCam()">Close</button></div></div>
+      <canvas id="lvCanvas" style="display:none;"></canvas>
+      <div id="lvPicPrev" style="margin-top:6px;"></div>
+    </div>
+    <div class="field"><label>Note (Optional)</label><input type="text" id="lvNote" placeholder="e.g. Shop opened" /></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn btn-ghost btn-sm" onclick="stopCam();closeModal('liveModal')">Cancel</button>
+      <button class="btn btn-green" id="lvActionBtn" onclick="executeLivePunch()">🟢 PUNCH IN NOW</button>
+    </div>
+  </div>
+</div></div>
+
+<!-- Shop Add/Edit Modal -->
+<div class="modal-bg" id="shopModal"><div class="modal" style="max-width:440px;">
+  <div class="modal-hd"><b id="smTitle">🏪 Add Shop / Work</b><button class="modal-x" onclick="closeModal('shopModal')">×</button></div>
+  <input type="hidden" id="smId" />
+  <div class="form-grid">
+    <div class="field"><label>Shop Name *</label><input type="text" id="smName" placeholder="e.g. Classic Computer" /></div>
+    <div class="field"><label>Icon (Emoji)</label><select id="smIcon"><option value="💻">💻 Computer</option><option value="🏪">🏪 Shop</option><option value="📱">📱 Mobile</option><option value="⚡">⚡ Electronics</option><option value="🛠️">🛠️ Repair</option><option value="🏢">🏢 Office</option><option value="🚚">🚚 Field</option><option value="🛒">🛒 Store</option></select></div>
+    <div class="field"><label>Payment Type</label><select id="smPayType" onchange="toggleSmPay()"><option value="monthly">Month-wise (Fixed)</option><option value="daily">Per-Day-wise</option></select></div>
+    <div class="field" id="smDailyWrap"><label>Per-Day Rate (₹)</label><input type="number" id="smDaily" min="0" value="600" /></div>
+    <div class="field sm-mo"><label>Monthly Salary (₹)</label><input type="number" id="smBasic" min="0" value="15000" /></div>
+    <div class="field"><label>Shift Start</label><input type="time" id="smStart" value="11:00" /></div>
+    <div class="field"><label>Shift End</label><input type="time" id="smEnd" value="21:00" /></div>
+    <div class="field"><label>Shift Hrs</label><input type="number" id="smHrs" step="0.5" min="0.5" max="24" value="10" /></div>
+    <div class="field"><label>Weekly Off</label><select id="smWO"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="-1">None</option></select></div>
+    <div class="field"><label>Color Tag</label><input type="color" id="smColor" value="#02b502" style="height:38px;padding:3px;" /></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('shopModal')">Cancel</button>
+    <button class="btn btn-green btn-sm" onclick="saveShopModal()">Save Shop</button>
+  </div>
+</div></div>
+
+<!-- Quick Payment / Advance Modal -->
+<div class="modal-bg" id="payModal"><div class="modal" style="max-width:420px;">
+  <div class="modal-hd"><b>💸 Payment / Advance</b><button class="modal-x" onclick="closeModal('payModal')">×</button></div>
+  <div class="form-grid">
+    <div class="field"><label>Shop</label><select id="pmShop" onchange="updatePmHint()"></select></div>
+    <div class="field"><label>Salary Month</label><input type="month" id="pmMonth" onchange="updatePmHint()" /></div>
+    <div class="field"><label>Type</label><select id="pmType" onchange="updatePmHint()"><option value="payment">Full / Partial Salary Paid</option><option value="advance">Advance Taken (-₹)</option><option value="bonus">Bonus (+₹)</option></select></div>
+    <div class="field"><label>Amount (₹)</label><input type="number" id="pmAmt" min="1" /></div>
+    <div class="field"><label>Date</label><input type="date" id="pmDate" /></div>
+    <div class="field"><label>Mode</label><select id="pmMode"><option>UPI / PhonePe / GPay</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select></div>
+  </div>
+  <div id="pmHint" class="muted" style="margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--info-bg);"></div>
+  <div class="field" style="margin-top:8px;"><label>Note / UTR</label><input type="text" id="pmNote" placeholder="e.g. Full salary paid" /></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('payModal')">Cancel</button>
+    <button class="btn btn-green btn-sm" onclick="savePayModal()">✅ Save</button>
+  </div>
+</div></div>
+
+<!-- Add Custom Festival Modal -->
+<div class="modal-bg" id="festModal"><div class="modal" style="max-width:380px;">
+  <div class="modal-hd"><b>🎊 Add Custom Festival</b><button class="modal-x" onclick="closeModal('festModal')">×</button></div>
+  <div class="field"><label>Date</label><input type="date" id="fmDate" /></div>
+  <div class="field" style="margin-top:8px;"><label>Name</label><input type="text" id="fmName" placeholder="e.g. Shop Closed / Local Mela" /></div>
+  <label class="check-row" style="margin-top:8px;"><input type="checkbox" id="fmRep" checked /> Repeat yearly</label>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('festModal')">Cancel</button>
+    <button class="btn btn-green btn-sm" onclick="saveFestModal()">Save</button>
+  </div>
+</div></div>
+
+<!-- Confirm Modal -->
+<div class="modal-bg" id="confirmModal"><div class="modal" style="max-width:360px;">
+  <div class="modal-hd"><b id="cfTitle">Confirm</b><button class="modal-x" onclick="closeModal('confirmModal')">×</button></div>
+  <p id="cfBody" style="font-size:13px;color:var(--text-muted);line-height:1.45;"></p>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+    <button class="btn btn-ghost btn-sm" onclick="closeModal('confirmModal')">Cancel</button>
+    <button class="btn btn-red btn-sm" id="cfOkBtn">OK</button>
+  </div>
+</div></div>
+<script>
+'use strict';
+
+/* ==========================================================================
+   1. STATE, v1/v2/v3->v4 MIGRATION & TRIPLE-LAYER OFFLINE STORAGE
+   ========================================================================== */
+const APP_VERSION = '4.0';
+const STORAGE_KEY = 'self_att_pro_v1_data';
+const SHADOW_KEY = 'self_att_pro_v1_shadow';
+const IDB_NAME = 'self_att_pro_idb';
+const IDB_VERSION = 1;
+
+const DEFAULT_SHIFT_PRESETS = [
+  { id: 'sh_day', name: 'Day Shift', start: '11:00', end: '21:00', hours: 10 },
+  { id: 'sh_morn', name: 'Morning Shift', start: '07:00', end: '15:00', hours: 8 },
+  { id: 'sh_eve', name: 'Evening Shift', start: '15:00', end: '23:00', hours: 8 },
+  { id: 'sh_night', name: 'Night Shift', start: '21:00', end: '06:00', hours: 9 },
+  { id: 'sh_half', name: 'Half Shift', start: '11:00', end: '16:00', hours: 5 }
+];
+
+const DEFAULT_NOTIF = {
+  enabled: true, soundEnabled: true, alertsEnabled: true,
+  punchInTime: '11:00', punchOutTime: '21:00'
+};
+
+const DEFAULT_SHOP = {
+  id: 'shop_1', name: 'ApnaSuhil Digital Point', icon: '💻', code: 'SHOP-1',
+  address: 'Waidhan, Singrauli, MP', color: '#02b502',
+  shiftStart: '11:00', shiftEnd: '21:00', shiftHours: 10, graceMinutes: 15, weekOffDay: 0,
+  payType: 'monthly', dailyRate: 600, basicSalary: 15000, hra: 0, da: 0, otherAllowance: 0,
+  pf: 0, esi: 0, tax: 0, salaryDivisorMode: 'calendar',
+  paidHolidays: true, paidWeekOff: true,
+  otMode: 'multiplier', otMultiplier: 1.5, otFixedRate: 0,
+  latePenaltyMode: 'fixed', lateEveryN: 3, lateFixedAmount: 0,
+  paymentMode: 'Bank Transfer / UPI'
+};
+
+const DEFAULT_SETTINGS = {
+  empName: 'Suhil Kumar', empId: 'EMP-001', designation: 'Self / Staff',
+  phone: '', bankInfo: '',
+  enableLiveMode: true, enableGps: true, enableSelfie: true,
+  showFestDot: true,
+  shiftPresets: DEFAULT_SHIFT_PRESETS.map(s => Object.assign({}, s)),
+  notifications: Object.assign({}, DEFAULT_NOTIF),
+  lat: 24.06, lon: 82.65, cityName: 'Waidhan / Singrauli (MP)',
+  themeMode: 'light', // Crisp simple light default matching screenshot!
+  gasUrl: '', autoSync: true,
+  lastLocalBackupAt: '', lastLocalBackupMonth: '', lastCloudSyncAt: ''
+};
+
+let state = {
+  settings: cloneDefSettings(),
+  shops: [Object.assign({}, DEFAULT_SHOP)],
+  activeShopId: 'shop_1',
+  graphScope: 'active',
+  payslipScope: 'active',
+  attendance: { shop_1: {} },
+  advances: [],
+  customFestivals: [],
+  activePunches: {},
+  notificationsLog: [],
+  driveBackups: [],
+  syncMeta: { dirty: false, lastLocalSaveAt: '' },
+  currentMonth: '',
+  selectedDate: '',
+  activeView: 'calendar'
+};
+
+let dataVersion = 1;
+const SAL_CACHE = {};
+let idbHandle = null;
+let isSyncInFlight = false;
+let pendingPhotoCount = 0;
+let swState = 'Local Mode';
+let modalYear = 2026;
+let ctxTargetDate = '';
+let liveCamStream = null;
+let liveCapturedDataUrl = '';
+let liveFetchedGps = '';
+
+function cloneDefSettings() {
+  return Object.assign({}, DEFAULT_SETTINGS, {
+    shiftPresets: DEFAULT_SHIFT_PRESETS.map(s => Object.assign({}, s)),
+    notifications: Object.assign({}, DEFAULT_NOTIF)
+  });
+}
+function invalidateCaches() { dataVersion++; Object.keys(SAL_CACHE).forEach(k => delete SAL_CACHE[k]); }
+function getShopById(id) { return state.shops.find(s => s.id === id) || state.shops[0]; }
+function getActiveShop() {
+  let s = state.shops.find(x => x.id === state.activeShopId);
+  if (!s) { if (!state.shops.length) state.shops = [Object.assign({}, DEFAULT_SHOP)]; s = state.shops[0]; state.activeShopId = s.id; }
+  return s;
+}
+function getShopAtt(sid) { if (!state.attendance[sid] || typeof state.attendance[sid] !== 'object') state.attendance[sid] = {}; return state.attendance[sid]; }
+
+function migrateApply(parsed) {
+  if (!parsed || typeof parsed !== 'object') return false;
+  const oldSt = (parsed.settings && typeof parsed.settings === 'object') ? parsed.settings : {};
+  const m = cloneDefSettings();
+  Object.keys(oldSt).forEach(k => {
+    if (k === 'shiftPresets' && Array.isArray(oldSt.shiftPresets) && oldSt.shiftPresets.length) m.shiftPresets = oldSt.shiftPresets;
+    else if (k === 'notifications' && oldSt.notifications && typeof oldSt.notifications === 'object') {
+      m.notifications = {
+        enabled: oldSt.notifications.enabled !== false,
+        soundEnabled: oldSt.notifications.soundEnabled !== false,
+        alertsEnabled: (oldSt.notifications.alertsEnabled != null ? oldSt.notifications.alertsEnabled : (oldSt.notifications.festivalAlerts !== false)),
+        punchInTime: oldSt.notifications.punchInTime || '11:00',
+        punchOutTime: oldSt.notifications.punchOutTime || '21:00'
+      };
+    } else if (k in m) m[k] = oldSt[k];
+  });
+  state.settings = m;
+
+  if (Array.isArray(parsed.shops) && parsed.shops.length > 0) {
+    state.shops = parsed.shops.map((s, i) => Object.assign({}, DEFAULT_SHOP, { id: 'shop_' + (i + 1), icon: s.icon || '💻' }, s));
+  } else {
+    state.shops = [Object.assign({}, DEFAULT_SHOP, {
+      id: 'shop_1', name: oldSt.companyName || DEFAULT_SHOP.name,
+      address: oldSt.address || DEFAULT_SHOP.address,
+      shiftStart: oldSt.shiftStart || '11:00', shiftEnd: oldSt.shiftEnd || '21:00',
+      shiftHours: safePosNum(oldSt.shiftHours, 10), weekOffDay: oldSt.weekOffDay != null ? Number(oldSt.weekOffDay) : 0,
+      basicSalary: safePosNum(oldSt.basicSalary, 15000), hra: safePosNum(oldSt.hra, 0),
+      da: safePosNum(oldSt.da, 0), otherAllowance: safePosNum(oldSt.otherAllowance, 0),
+      pf: safePosNum(oldSt.pf, 0), salaryDivisorMode: oldSt.salaryDivisorMode || 'calendar',
+      paidHolidays: oldSt.paidHolidays !== false, paidWeekOff: oldSt.paidWeekOff !== false
+    })];
+  }
+  const fId = state.shops[0].id;
+  state.activeShopId = state.shops.some(s => s.id === parsed.activeShopId) ? parsed.activeShopId : fId;
+
+  const newAtt = {};
+  state.shops.forEach(s => { newAtt[s.id] = {}; });
+  if (parsed.attendance && typeof parsed.attendance === 'object') {
+    const keys = Object.keys(parsed.attendance);
+    const flat = keys.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(keys[0]);
+    if (flat) keys.forEach(dt => { if (parsed.attendance[dt]) newAtt[fId][dt] = Object.assign({ shopId: fId, mode: 'manual', shiftName: '' }, parsed.attendance[dt]); });
+    else keys.forEach(sid => {
+      if (!newAtt[sid]) newAtt[sid] = {};
+      const b = parsed.attendance[sid];
+      if (b && typeof b === 'object') Object.keys(b).forEach(dt => { if (b[dt]) newAtt[sid][dt] = Object.assign({ shopId: sid, mode: 'manual', shiftName: '' }, b[dt]); });
+    });
+  }
+  state.attendance = newAtt;
+  state.advances = Array.isArray(parsed.advances) ? parsed.advances.map(a => Object.assign({ shopId: fId, salaryMonth: (a.date || '').slice(0, 7), mode: 'UPI / PhonePe / GPay' }, a)) : [];
+  state.customFestivals = Array.isArray(parsed.customFestivals) ? parsed.customFestivals : [];
+  state.activePunches = {};
+  if (parsed.activePunches && typeof parsed.activePunches === 'object') {
+    Object.keys(parsed.activePunches).forEach(sid => { if (parsed.activePunches[sid]?.inTimestamp) state.activePunches[sid] = parsed.activePunches[sid]; });
+  } else if (parsed.activePunch?.inTimestamp) state.activePunches[fId] = Object.assign({ shopId: fId }, parsed.activePunch);
+  state.notificationsLog = Array.isArray(parsed.notificationsLog) ? parsed.notificationsLog.slice(0, 60) : [];
+  state.driveBackups = Array.isArray(parsed.driveBackups) ? parsed.driveBackups : [];
+  if (parsed.syncMeta) state.syncMeta = Object.assign({ dirty: false, lastLocalSaveAt: '' }, parsed.syncMeta);
+  invalidateCaches();
+  return true;
+}
+
+function getSnap() {
+  return {
+    version: APP_VERSION, savedAt: new Date().toISOString(),
+    settings: state.settings, shops: state.shops, activeShopId: state.activeShopId,
+    attendance: state.attendance, advances: state.advances, customFestivals: state.customFestivals,
+    activePunches: state.activePunches, notificationsLog: state.notificationsLog.slice(0, 60),
+    driveBackups: state.driveBackups, syncMeta: state.syncMeta
+  };
+}
+function safeJson(r) { if (!r) return null; try { return JSON.parse(r); } catch (e) { return null; } }
+function loadState() {
+  let ok = false;
+  try {
+    const p = safeJson(localStorage.getItem(STORAGE_KEY)); if (p) ok = migrateApply(p);
+    if (!ok) { const s = safeJson(localStorage.getItem(SHADOW_KEY)); if (s) { ok = migrateApply(s); toast('Shadow backup recovered!', 'warn'); } }
+  } catch (e) {}
+  const tk = todayKey();
+  state.currentMonth = tk.slice(0, 7);
+  state.selectedDate = tk;
+  modalYear = Number(tk.slice(0, 4));
+}
+
+function openIdb() {
+  return new Promise(res => {
+    if (!window.indexedDB) { res(null); return; }
+    if (idbHandle) { res(idbHandle); return; }
+    try {
+      const rq = indexedDB.open(IDB_NAME, IDB_VERSION);
+      rq.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('app_state')) db.createObjectStore('app_state');
+        if (!db.objectStoreNames.contains('selfies')) db.createObjectStore('selfies', { keyPath: 'key' });
+        if (!db.objectStoreNames.contains('pending_queue')) db.createObjectStore('pending_queue', { keyPath: 'id' });
+      };
+      rq.onsuccess = () => { idbHandle = rq.result; res(idbHandle); };
+      rq.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+}
+let idbT = null;
+function mirrorIdb(snap) {
+  clearTimeout(idbT);
+  idbT = setTimeout(async () => { const db = await openIdb(); if (!db) return; try { db.transaction('app_state', 'readwrite').objectStore('app_state').put(snap, 'latest'); } catch (e) {} }, 150);
+}
+function selfieKey(sid, dt, kind) { return sid + '|' + dt + '|' + kind; }
+async function saveSelfieLocal(sid, dt, kind, dataUrl) {
+  const db = await openIdb(); if (!db) return false;
+  return new Promise(res => { try { const tx = db.transaction('selfies', 'readwrite'); tx.objectStore('selfies').put({ key: selfieKey(sid, dt, kind), shopId: sid, dateStr: dt, type: kind, dataUrl, synced: false, createdAt: Date.now() }); tx.oncomplete = () => { refreshPending(); res(true); }; tx.onerror = () => res(false); } catch (e) { res(false); } });
+}
+async function getSelfieLocal(sid, dt, kind) {
+  const db = await openIdb(); if (!db) return null;
+  for (const k of [selfieKey(sid, dt, kind), dt + '_' + kind]) {
+    const f = await new Promise(res => { try { const rq = db.transaction('selfies', 'readonly').objectStore('selfies').get(k); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); } catch (e) { res(null); } });
+    if (f) return f;
+  }
+  return null;
+}
+async function getUnsyncedSelfies() {
+  const db = await openIdb(); if (!db) return [];
+  return new Promise(res => { try { const rq = db.transaction('selfies', 'readonly').objectStore('selfies').getAll(); rq.onsuccess = () => res((rq.result || []).filter(i => !i.synced && i.dataUrl)); rq.onerror = () => res([]); } catch (e) { res([]); } });
+}
+async function markSelfieSynced(key) {
+  const db = await openIdb(); if (!db) return;
+  try { const tx = db.transaction('selfies', 'readwrite'); const st = tx.objectStore('selfies'); const rq = st.get(key); rq.onsuccess = () => { if (rq.result) { rq.result.synced = true; st.put(rq.result); } }; tx.oncomplete = refreshPending; } catch (e) {}
+}
+async function refreshPending() { pendingPhotoCount = (await getUnsyncedSelfies()).length; updateStrip(); }
+async function tryRecoverIdb() {
+  const totalAtt = Object.values(state.attendance).reduce((a, b) => a + Object.keys(b || {}).length, 0);
+  if (totalAtt > 0 || state.advances.length > 0 || state.shops.length > 1) return;
+  const db = await openIdb(); if (!db) return;
+  try {
+    const rq = db.transaction('app_state', 'readonly').objectStore('app_state').get('latest');
+    rq.onsuccess = () => {
+      const d = rq.result;
+      if (d && ((d.attendance && Object.keys(d.attendance).length > 0) || (Array.isArray(d.shops) && d.shops.length > 1))) {
+        migrateApply(d); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getSnap())); } catch (e) {}
+        applyTheme(); renderCurrentView(); toast('Offline IDB backup recovered!', 'ok');
+      }
+    };
+  } catch (e) {}
+}
+
+let syncT = null;
+function saveState(skipCloud) {
+  invalidateCaches();
+  state.syncMeta.lastLocalSaveAt = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  if (!skipCloud && state.settings.gasUrl) state.syncMeta.dirty = true;
+  const snap = getSnap(), raw = JSON.stringify(snap);
+  let ok = false;
+  try { localStorage.setItem(STORAGE_KEY, raw); ok = true; } catch (e) { toast('Storage full — backup JSON download karein!', 'warn'); }
+  if (ok) { try { localStorage.setItem(SHADOW_KEY, raw); } catch (e) {} }
+  mirrorIdb(snap);
+  updateStrip();
+  if (!skipCloud && state.settings.gasUrl && state.settings.autoSync && navigator.onLine) {
+    clearTimeout(syncT); syncT = setTimeout(() => flushOfflineSync(true), 1600);
+  }
+}
+
+/* ==========================================================================
+   2. HELPERS
+   ========================================================================== */
+function pad2(n) { return String(Math.floor(Math.abs(n))).padStart(2, '0'); }
+function dateKeyFromObj(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayKey() { return dateKeyFromObj(new Date()); }
+function parseDateKey(dk) { const p = dk.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function daysInMonth(mk) { const p = mk.split('-').map(Number); return new Date(p[0], p[1], 0).getDate(); }
+function monthShort(i) { return ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][i]; }
+function monthNameLong(mk) { const p = mk.split('-').map(Number); return ['January','February','March','April','May','June','July','August','September','October','November','December'][p[1] - 1] + ' ' + p[0]; }
+function monthLabelShort(mk) { const p = mk.split('-').map(Number); return monthShort(p[1] - 1) + ' ' + p[0]; }
+function prevMonthKey(mk) { const p = mk.split('-').map(Number); const d = new Date(p[0], p[1] - 2, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+function timeStrToMin(t) { if (!t || t.indexOf(':') < 0) return null; const p = t.split(':').map(Number); return p[0] * 60 + p[1]; }
+function formatTime12(t) { if (!t) return '--'; const p = t.split(':').map(Number); return pad2(p[0] % 12 || 12) + ':' + pad2(p[1]) + ' ' + (p[0] >= 12 ? 'PM' : 'AM'); }
+function formatHoursDecimal12(hDec) { let h = Math.floor(hDec), m = Math.round((hDec - h) * 60); if (m === 60) { h++; m = 0; } h = ((h % 24) + 24) % 24; return pad2(h % 12 || 12) + ':' + pad2(m) + ' ' + (h >= 12 ? 'PM' : 'AM'); }
+function formatINR(n, d) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+function safePosNum(v, fb) { const n = Number(v); return (isFinite(n) && n >= 0) ? n : (fb || 0); }
+function safeHttpUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : ''; }
+function escHtml(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function calcHrs(iStr, oStr, brk) { const a = timeStrToMin(iStr), b = timeStrToMin(oStr); if (a == null || b == null) return 0; let d = b - a; if (d < 0) d += 1440; return Math.max(0, Number(((d - safePosNum(brk, 0)) / 60).toFixed(2))); }
+function numWords(num) {
+  num = Math.round(Math.abs(Number(num || 0))); if (!num) return 'Zero Rupees Only';
+  const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const tw = n => n < 20 ? a[n] : b[Math.floor(n / 10)] + (n % 10 ? ' ' + a[n % 10] : '');
+  const th = n => (Math.floor(n / 100) ? a[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' ' : '') : '') + (n % 100 ? tw(n % 100) : '');
+  let w = '', cr = Math.floor(num / 10000000); num %= 10000000;
+  const lk = Math.floor(num / 100000); num %= 100000; const ts = Math.floor(num / 1000); num %= 1000;
+  if (cr) w += tw(cr) + ' Crore '; if (lk) w += tw(lk) + ' Lakh '; if (ts) w += tw(ts) + ' Thousand '; if (num) w += th(num);
+  return 'Rupees ' + w.trim() + ' Only';
+}
+async function fetchTO(url, opts, ms) {
+  const c = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const t = c ? setTimeout(() => c.abort(), ms || 12000) : null;
+  try { return await fetch(url, Object.assign({}, opts || {}, c ? { signal: c.signal } : {})); } finally { if (t) clearTimeout(t); }
+}
+function toast(msg, cls) {
+  const w = document.getElementById('toastWrap'); const d = document.createElement('div');
+  d.className = 'toast ' + (cls || ''); d.textContent = msg; w.appendChild(d);
+  setTimeout(() => d.remove(), 3000);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+let cfCb = null;
+function openConfirm(t, b, fn) { document.getElementById('cfTitle').textContent = t; document.getElementById('cfBody').textContent = b; cfCb = fn; openModal('confirmModal'); }
+function statusLbl(s) { return { present:'Present', wfh:'WFH', half:'Half Day', absent:'Absent', leave:'Leave', holiday:'Holiday', weekoff:'Week Off' }[s] || ''; }
+function statusCol(s) { return { present:'#02b502', wfh:'#0d9488', half:'#ff7300', absent:'#e53935', leave:'#0284c7', holiday:'#7c3aed', weekoff:'#94a3b8' }[s] || '#cbd5e1'; }
+
+/* ==========================================================================
+   3. ASTRONOMICAL VEDIC PANCHANG ENGINE (Jean Meeus + Lahiri Ayanamsa)
+   ========================================================================== */
+const PANCHANG_CACHE = {};
+
+const TITHI_HI = [
+  'प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','पूर्णिमा',
+  'प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','अमावस्या'
+];
+const TITHI_EN = [
+  'Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi','Purnima',
+  'Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi','Amavasya'
+];
+const NAKSHATRA_LIST = [
+  'Ashwini (अश्विनी)','Bharani (भरणी)','Krittika (कृत्तिका)','Rohini (रोहिणी)','Mrigashira (मृगशिरा)','Ardra (आर्द्रा)',
+  'Punarvasu (पुनर्वसु)','Pushya (पुष्य)','Ashlesha (आश्लेषा)','Magha (मघा)','Purva Phalguni (पूर्व फाल्गुनी)','Uttara Phalguni (उत्तर फाल्गुनी)',
+  'Hasta (हस्त)','Chitra (चित्रा)','Swati (स्वाति)','Vishakha (विशाखा)','Anuradha (अनुराधा)','Jyeshtha (ज्येष्ठा)',
+  'Mula (मूल)','Purva Ashadha (पूर्वाषाढ़ा)','Uttara Ashadha (उत्तराषाढ़ा)','Shravana (श्रवण)','Dhanishta (धनिष्ठा)',
+  'Shatabhisha (शतभिषा)','Purva Bhadrapada (पूर्व भाद्रपद)','Uttara Bhadrapada (उत्तर भाद्रपद)','Revati (रेवती)'
+];
+const YOGA_LIST = [
+  'Vishkambha','Priti','Ayushman','Saubhagya','Shobhana','Atiganda','Sukarma','Dhriti','Shula',
+  'Ganda','Vriddhi','Dhruva','Vyaghata','Harshana','Vajra','Siddhi','Vyatipata','Variyan',
+  'Parigha','Shiva','Siddha','Sadhya','Shubha','Shukla','Brahma','Indra','Vaidhriti'
+];
+const KARANA_ROT = ['Bava (बव)','Balava (बालव)','Kaulava (कौलव)','Taitila (तैतिल)','Garaja (गरज)','Vanija (वणिज)','Vishti/Bhadra (भद्रा)'];
+const RASHI_LIST = [
+  'Mesha (मेष)','Vrishabha (वृषभ)','Mithuna (मिथुन)','Karka (कर्क)','Simha (सिंह)','Kanya (कन्या)',
+  'Tula (तुला)','Vrishchika (वृश्चिक)','Dhanu (धनु)','Makara (मकर)','Kumbha (कुंभ)','Meena (मीन)'
+];
+const MAAS_LIST = ['Chaitra (चैत्र)','Vaishakha (वैशाख)','Jyeshtha (ज्येष्ठ)','Ashadha (आषाढ़)','Shravana (श्रावण)','Bhadrapada (भाद्रपद)','Ashwin (आश्विन)','Kartik (कार्तिक)','Margashirsha (मार्गशीर्ष)','Pausha (पौष)','Magha (माघ)','Phalguna (फाल्गुन)'];
+const VAAR_HI = ['रविवार (Ravivar)','सोमवार (Somvar)','मंगलवार (Mangalvar)','बुधवार (Budhvar)','गुरुवार (Guruvar)','शुक्रवार (Shukravar)','शनिवार (Shanivar)'];
+const VAAR_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const SANKRANTI_NAMES = ['Mesha Sankranti','Vrishabha Sankranti','Mithuna Sankranti','Karka Sankranti','Simha Sankranti','Kanya Sankranti','Tula Sankranti','Vrishchika Sankranti','Dhanu Sankranti','Makar Sankranti (मकर संक्रांति)','Kumbha Sankranti','Meena Sankranti'];
+
+function norm360(x) { return ((x % 360) + 360) % 360; }
+function deg2rad(d) { return d * Math.PI / 180; }
+function rad2deg(r) { return r * 180 / Math.PI; }
+
+function julianDay(y, m, d, hourUT) {
+  let yy = y, mm = m;
+  if (mm <= 2) { yy -= 1; mm += 12; }
+  const A = Math.floor(yy / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + (hourUT || 0) / 24 + B - 1524.5;
+}
+
+function sunLonTropical(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+  const M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+  const Mr = deg2rad(M);
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mr)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr)
+          + 0.000289 * Math.sin(3 * Mr);
+  const omega = 125.04 - 1934.136 * T;
+  return norm360(L0 + C - 0.00569 - 0.00478 * Math.sin(deg2rad(omega)));
+}
+
+function moonLonTropical(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  const Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
+  const D  = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
+  const M  = norm360(357.5291092 + 35999.0502909 * T - 0.0001536 * T * T);
+  const Mp = norm360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T);
+  const F  = norm360(93.2720950  + 483202.0175233 * T - 0.0036539 * T * T);
+  const dl = 6.288774 * Math.sin(deg2rad(Mp))
+           + 1.274027 * Math.sin(deg2rad(2*D - Mp))
+           + 0.658314 * Math.sin(deg2rad(2*D))
+           + 0.213618 * Math.sin(deg2rad(2*Mp))
+           - 0.185116 * Math.sin(deg2rad(M))
+           - 0.114332 * Math.sin(deg2rad(2*F))
+           + 0.058793 * Math.sin(deg2rad(2*D - 2*Mp))
+           + 0.057066 * Math.sin(deg2rad(2*D - M - Mp))
+           + 0.053322 * Math.sin(deg2rad(2*D + Mp))
+           + 0.045758 * Math.sin(deg2rad(2*D - M))
+           - 0.040923 * Math.sin(deg2rad(M - Mp))
+           - 0.034720 * Math.sin(deg2rad(D))
+           - 0.030383 * Math.sin(deg2rad(M + Mp))
+           + 0.015327 * Math.sin(deg2rad(2*D - 2*F))
+           - 0.012528 * Math.sin(deg2rad(Mp + 2*F))
+           + 0.010980 * Math.sin(deg2rad(Mp - 2*F))
+           + 0.010675 * Math.sin(deg2rad(4*D - Mp))
+           + 0.010034 * Math.sin(deg2rad(3*Mp));
+  return norm360(Lp + dl);
+}
+
+function lahiriAyanamsa(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  return 23.8570923 + (5029.0966 / 3600.0) * T + 0.0003086 * T * T;
+}
+
+function getSunriseSunsetIST(y, m, d, lat, lon) {
+  // NOAA solar noon & hour angle formula (returns hours in IST, UTC+5.5)
+  const dt = new Date(y, m - 1, d);
+  const start = new Date(y, 0, 0);
+  const doy = Math.floor((dt - start) / 86400000);
+  const gamma = (2 * Math.PI / 365) * (doy - 1);
+  const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+               - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+  const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+             - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+             - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+  const latR = deg2rad(lat);
+  const cosHA = Math.cos(deg2rad(90.833)) / (Math.cos(latR) * Math.cos(decl)) - Math.tan(latR) * Math.tan(decl);
+  const clamped = Math.max(-1, Math.min(1, cosHA));
+  const haDeg = rad2deg(Math.acos(clamped));
+  const srMin = 720 - 4 * (lon + haDeg) - eqtime + 330; // +330 min IST
+  const ssMin = 720 - 4 * (lon - haDeg) - eqtime + 330;
+  return { sunriseH: srMin / 60, sunsetH: ssMin / 60 };
+}
+
+function findTransitionEndIST(jdStart, getIdxFn, currentIdx, maxHours) {
+  // Scan forward in 1-hour steps then bisect to 2-minute precision
+  let step = 1 / 24;
+  let prevJd = jdStart;
+  for (let h = 1; h <= (maxHours || 36); h++) {
+    const testJd = jdStart + h * step;
+    if (getIdxFn(testJd) !== currentIdx) {
+      let lo = prevJd, hi = testJd;
+      for (let i = 0; i < 6; i++) {
+        const mid = (lo + hi) / 2;
+        if (getIdxFn(mid) === currentIdx) lo = mid; else hi = mid;
+      }
+      const hoursFromStart = ((lo + hi) / 2 - jdStart) * 24;
+      return hoursFromStart;
+    }
+    prevJd = testJd;
+  }
+  return null;
+}
+
+function formatEndHours(baseIstHour, addHours) {
+  if (addHours == null) return '';
+  const tot = baseIstHour + addHours;
+  const isNext = tot >= 24;
+  return formatHoursDecimal12(tot % 24) + (isNext ? ' (+1d)' : '');
+}
+
+function getKaranaName(diffDeg) {
+  const half = Math.floor(diffDeg / 6); // 0..59
+  if (half === 0) return 'Kimstughna (किंस्तुघ्न)';
+  if (half >= 57) {
+    return ['Shakuni (शकुनि)','Chatushpada (चतुष्पद)','Naga (नाग)'][half - 57];
+  }
+  return KARANA_ROT[(half - 1) % 7];
+}
+
+function computeHinduMaas(jdSunrise, isShukla) {
+  // Find nearest preceding new moon (Amavasya end)
+  const diffFn = j => norm360(moonLonTropical(j) - sunLonTropical(j));
+  let curDiff = diffFn(jdSunrise);
+  let daysSinceNM = curDiff / 12.19; // approximate days since last new moon
+  let jdNM = jdSunrise - daysSinceNM;
+  // Refine NM within +-2 days
+  for (let i = 0; i < 8; i++) {
+    let d = diffFn(jdNM);
+    if (d > 180) d -= 360;
+    jdNM -= d / 12.19;
+  }
+  // Find next NM
+  let jdNextNM = jdNM + 29.53;
+  for (let i = 0; i < 6; i++) {
+    let d = diffFn(jdNextNM);
+    if (d > 180) d -= 360;
+    jdNextNM -= d / 12.19;
+  }
+  const sunAtPrevNM = norm360(sunLonTropical(jdNM) - lahiriAyanamsa(jdNM));
+  const sunAtNextNM = norm360(sunLonTropical(jdNextNM) - lahiriAyanamsa(jdNextNM));
+  const rPrev = Math.floor(sunAtPrevNM / 30);
+  const rNext = Math.floor(sunAtNextNM / 30);
+  const isAdhik = (rPrev === rNext);
+  const amantaIdx = (rPrev + 1) % 12; // R11 (Meena)->Chaitra(0), R0->Vaishakha(1)...
+  const purnimantaIdx = isShukla ? amantaIdx : (amantaIdx + 1) % 12;
+  return {
+    amantaIdx: amantaIdx,
+    amanta: (isAdhik ? 'Adhik ' : '') + MAAS_LIST[amantaIdx],
+    purnimanta: (isAdhik && isShukla ? 'Adhik ' : '') + MAAS_LIST[purnimantaIdx],
+    isAdhik: isAdhik
+  };
+}
+
+function getPanchangForDate(dk) {
+  const lat = Number(state.settings.lat || 24.06);
+  const lon = Number(state.settings.lon || 82.65);
+  const cacheKey = dk + '|' + lat.toFixed(2) + '|' + lon.toFixed(2);
+  if (PANCHANG_CACHE[cacheKey]) return PANCHANG_CACHE[cacheKey];
+
+  const p = dk.split('-').map(Number);
+  const y = p[0], m = p[1], d = p[2];
+  const dow = new Date(y, m - 1, d).getDay();
+  const sun = getSunriseSunsetIST(y, m, d, lat, lon);
+  const jdSR = julianDay(y, m, d, sun.sunriseH - 5.5);
+  const jdSS = julianDay(y, m, d, sun.sunsetH - 5.5);
+
+  const ayan = lahiriAyanamsa(jdSR);
+  const sSid = norm360(sunLonTropical(jdSR) - ayan);
+  const mSid = norm360(moonLonTropical(jdSR) - ayan);
+  const diff = norm360(mSid - sSid);
+
+  const tithiIdx = Math.floor(diff / 12); // 0..29
+  const isShukla = tithiIdx < 15;
+  const nakIdx = Math.floor(mSid / (360 / 27));
+  const yogaIdx = Math.floor(norm360(sSid + mSid) / (360 / 27));
+  const karana = getKaranaName(diff);
+  const sunRashiIdx = Math.floor(sSid / 30);
+  const moonRashiIdx = Math.floor(mSid / 30);
+
+  // Check Sankranti crossing between sunrise today and sunrise tomorrow
+  const sNext = norm360(sunLonTropical(jdSR + 1) - lahiriAyanamsa(jdSR + 1));
+  const sankrantiIdx = (Math.floor(sNext / 30) !== sunRashiIdx) ? Math.floor(sNext / 30) : -1;
+
+  // Sunset tithi (for Pradosh)
+  const diffSS = norm360(moonLonTropical(jdSS) - sunLonTropical(jdSS));
+  const tithiIdxSS = Math.floor(diffSS / 12);
+
+  // Transition end times
+  const tithiEndAdd = findTransitionEndIST(jdSR, j => Math.floor(norm360(moonLonTropical(j) - sunLonTropical(j)) / 12), tithiIdx, 30);
+  const nakEndAdd = findTransitionEndIST(jdSR, j => Math.floor(norm360(moonLonTropical(j) - lahiriAyanamsa(j)) / (360 / 27)), nakIdx, 30);
+
+  // Hindu Maas & Vikram/Shaka Samvat
+  const maas = computeHinduMaas(jdSR, isShukla);
+  // Vikram & Shaka Samvat flip on Chaitra Shukla Pratipada (when Amanta month enters Chaitra=0)
+  const isBeforeHinduNY = (m <= 5 && maas.amantaIdx >= 9);
+  const vikramSamvat = y + 57 - (isBeforeHinduNY ? 1 : 0);
+  const shakaSamvat = y - 78 - (isBeforeHinduNY ? 1 : 0);
+
+  // Dynamic Muhurats (8 equal daytime segments)
+  const dayLen = sun.sunsetH - sun.sunriseH;
+  const seg = dayLen / 8;
+  const rahuSlot = [8, 2, 7, 5, 6, 4, 3][dow] - 1;      // Sun..Sat
+  const yamaSlot = [5, 4, 3, 2, 1, 7, 6][dow] - 1;
+  const gulikaSlot = [7, 6, 5, 4, 3, 2, 1][dow] - 1;
+  const mkRange = slot => formatHoursDecimal12(sun.sunriseH + slot * seg) + ' – ' + formatHoursDecimal12(sun.sunriseH + (slot + 1) * seg);
+  const solarNoon = sun.sunriseH + dayLen / 2;
+  const abhijit = formatHoursDecimal12(solarNoon - 0.4) + ' – ' + formatHoursDecimal12(solarNoon + 0.4);
+
+  const res = {
+    date: dk, dow, vaar: VAAR_HI[dow], vaarShort: VAAR_SHORT[dow],
+    tithiIdx: tithiIdx + 1,
+    tithiIdxSS: tithiIdxSS + 1,
+    paksha: isShukla ? 'Shukla (शुक्ल)' : 'Krishna (कृष्ण)',
+    pakshaShort: isShukla ? 'S' : 'K',
+    tithiName: TITHI_EN[tithiIdx] + ' (' + TITHI_HI[tithiIdx] + ')',
+    tithiShort: (isShukla ? 'Sh. ' : 'Kr. ') + TITHI_EN[tithiIdx],
+    tithiEnd: formatEndHours(sun.sunriseH, tithiEndAdd),
+    nakshatra: NAKSHATRA_LIST[nakIdx],
+    nakEnd: formatEndHours(sun.sunriseH, nakEndAdd),
+    yoga: YOGA_LIST[yogaIdx],
+    karana,
+    sunRashi: RASHI_LIST[sunRashiIdx],
+    moonRashi: RASHI_LIST[moonRashiIdx],
+    maasAmanta: maas.amanta,
+    maasPurnimanta: maas.purnimanta,
+    vikramSamvat, shakaSamvat,
+    sunriseH: sun.sunriseH, sunsetH: sun.sunsetH,
+    sunriseStr: formatHoursDecimal12(sun.sunriseH),
+    sunsetStr: formatHoursDecimal12(sun.sunsetH),
+    rahuKaal: mkRange(rahuSlot),
+    yamaganda: mkRange(yamaSlot),
+    gulikaKaal: mkRange(gulikaSlot),
+    abhijitMuhurat: abhijit,
+    sankrantiName: sankrantiIdx >= 0 ? SANKRANTI_NAMES[sankrantiIdx] : ''
+  };
+  PANCHANG_CACHE[cacheKey] = res;
+  return res;
+}
+
+/* ==========================================================================
+   4. INDIAN FESTIVALS, TYOHAR, NATIONAL HOLIDAYS & AUTO VRATS (2026-2027+)
+   ========================================================================== */
+const FIXED_ANNUAL_HOLIDAYS = [
+  ['01-01', 'New Year Day (नव वर्ष)', 'observance'],
+  ['01-12', 'Swami Vivekananda Jayanti / Youth Day', 'observance'],
+  ['01-13', 'Lohri (लोहड़ी)', 'major'],
+  ['01-23', 'Netaji Subhas Chandra Bose Jayanti', 'observance'],
+  ['01-26', 'Republic Day (गणतंत्र दिवस)', 'national'],
+  ['03-08', 'International Women’s Day', 'observance'],
+  ['04-14', 'Dr. B.R. Ambedkar Jayanti', 'national'],
+  ['05-01', 'Labour Day (मजदूर दिवस)', 'observance'],
+  ['06-21', 'International Yoga Day', 'observance'],
+  ['08-15', 'Independence Day (स्वतंत्रता दिवस)', 'national'],
+  ['09-05', 'Teachers’ Day', 'observance'],
+  ['10-02', 'Gandhi Jayanti & Shastri Jayanti', 'national'],
+  ['11-14', 'Children’s Day (बाल दिवस)', 'observance'],
+  ['12-25', 'Christmas (क्रिसमस)', 'major']
+];
+
+// Verified 2026 & 2027 Lunar/Regional Festival Dates (*lunar sighting/local tithi ±1 day possible)
+const PRELOADED_FESTIVALS = {
+  // ---- 2026 ----
+  '2026-01-14': [['Makar Sankranti / Pongal (मकर संक्रांति)', 'major']],
+  '2026-01-23': [['Vasant Panchami / Saraswati Puja (वसंत पंचमी)', 'major']],
+  '2026-02-01': [['Guru Ravidas Jayanti / Magha Purnima', 'major']],
+  '2026-02-15': [['Maha Shivratri (महाशिवरात्रि)', 'major']],
+  '2026-03-03': [['Holika Dahan (होलिका दहन)', 'major']],
+  '2026-03-04': [['Holi / Rangwali Holi (होली)', 'major']],
+  '2026-03-19': [['Chaitra Navratri / Gudi Padwa / Ugadi', 'major']],
+  '2026-03-20': [['Eid-ul-Fitr (~Chand Darshan anusar)', 'major']],
+  '2026-03-26': [['Ram Navami (राम नवमी — मध्याह्न/उदयानुसार)', 'major']],
+  '2026-03-27': [['Ram Navami (Udaya Tithi)', 'observance']],
+  '2026-03-31': [['Mahavir Jayanti (महावीर जयंती)', 'major']],
+  '2026-04-02': [['Hanuman Jayanti (हनुमान जयंती)', 'major']],
+  '2026-04-03': [['Good Friday', 'major']],
+  '2026-04-14': [['Baisakhi / Vishu (बैसाखी)', 'major']],
+  '2026-04-19': [['Akshaya Tritiya / Parashuram Jayanti', 'major']],
+  '2026-05-01': [['Buddha Purnima (बुद्ध पूर्णिमा)', 'major']],
+  '2026-05-27': [['Bakrid / Eid-ul-Adha (~Chand Darshan)', 'major']],
+  '2026-06-26': [['Muharram (~Chand Darshan)', 'observance']],
+  '2026-06-29': [['Kabir Jayanti (कबीर जयंती)', 'observance']],
+  '2026-07-16': [['Jagannath Rath Yatra (रथ यात्रा)', 'major']],
+  '2026-07-29': [['Guru Purnima (गुरु पूर्णिमा)', 'major']],
+  '2026-08-15': [['Hariyali Teej (~Shukla Tritiya)', 'observance']],
+  '2026-08-17': [['Nag Panchami (नाग पंचमी)', 'major']],
+  '2026-08-26': [['Onam / Eid-e-Milad (~Chand Darshan)', 'major']],
+  '2026-08-28': [['Raksha Bandhan (रक्षाबंधन)', 'major']],
+  '2026-09-04': [['Shri Krishna Janmashtami (जन्माष्टमी)', 'major']],
+  '2026-09-14': [['Ganesh Chaturthi (गणेश चतुर्थी) / Hindi Diwas', 'major']],
+  '2026-09-17': [['Vishwakarma Puja (विश्वकर्मा पूजा)', 'major']],
+  '2026-09-25': [['Anant Chaturdashi (अनंत चतुर्दशी)', 'major']],
+  '2026-10-11': [['Sharad Navratri Ghatasthapana (शारदीय नवरात्रि)', 'major']],
+  '2026-10-19': [['Maha Ashtami / Mahanavami', 'major']],
+  '2026-10-20': [['Dussehra / Vijayadashami (दशहरा)', 'major']],
+  '2026-10-25': [['Sharad Purnima (शरद पूर्णिमा)', 'major']],
+  '2026-10-29': [['Karwa Chauth (करवा चौथ)', 'major']],
+  '2026-11-06': [['Dhanteras (धनतेरस)', 'major']],
+  '2026-11-07': [['Narak Chaturdashi / Choti Diwali', 'major']],
+  '2026-11-08': [['Diwali / Lakshmi Puja (दीपावली)', 'major']],
+  '2026-11-10': [['Govardhan Puja / Annakut (गोवर्धन पूजा)', 'major']],
+  '2026-11-11': [['Bhai Dooj (भाई दूज)', 'major']],
+  '2026-11-15': [['Chhath Puja (छठ पूजा)', 'major']],
+  '2026-11-20': [['Dev Uthani Ekadashi (देवउठनी एकादशी)', 'major']],
+  '2026-11-21': [['Tulsi Vivah (तुलसी विवाह)', 'major']],
+  '2026-11-24': [['Guru Nanak Jayanti / Kartik Purnima', 'major']],
+  '2026-12-20': [['Gita Jayanti (गीता जयंती)', 'observance']],
+  // ---- 2027 ----
+  '2027-01-15': [['Makar Sankranti / Pongal (मकर संक्रांति)', 'major']],
+  '2027-02-11': [['Vasant Panchami (वसंत पंचमी)', 'major']],
+  '2027-03-06': [['Maha Shivratri (महाशिवरात्रि)', 'major']],
+  '2027-03-10': [['Eid-ul-Fitr (~Chand Darshan anusar)', 'major']],
+  '2027-03-22': [['Holika Dahan (होलिका दहन)', 'major']],
+  '2027-03-23': [['Holi / Rangwali Holi (होली)', 'major']],
+  '2027-03-26': [['Good Friday', 'major']],
+  '2027-04-07': [['Chaitra Navratri / Gudi Padwa / Ugadi', 'major']],
+  '2027-04-14': [['Baisakhi / Vishu', 'major']],
+  '2027-04-15': [['Ram Navami (राम नवमी)', 'major']],
+  '2027-04-19': [['Mahavir Jayanti', 'major']],
+  '2027-04-20': [['Hanuman Jayanti (हनुमान जयंती)', 'major']],
+  '2027-05-09': [['Akshaya Tritiya (अक्षय तृतीया)', 'major']],
+  '2027-05-16': [['Bakrid / Eid-ul-Adha (~Chand Darshan)', 'major']],
+  '2027-05-20': [['Buddha Purnima (बुद्ध पूर्णिमा)', 'major']],
+  '2027-07-18': [['Guru Purnima (गुरु पूर्णिमा)', 'major']],
+  '2027-08-06': [['Nag Panchami (नाग पंचमी)', 'major']],
+  '2027-08-17': [['Raksha Bandhan (रक्षाबंधन)', 'major']],
+  '2027-08-25': [['Shri Krishna Janmashtami (जन्माष्टमी)', 'major']],
+  '2027-09-04': [['Ganesh Chaturthi (गणेश चतुर्थी)', 'major']],
+  '2027-09-14': [['Anant Chaturdashi (अनंत चतुर्दशी)', 'major']],
+  '2027-09-17': [['Vishwakarma Puja', 'major']],
+  '2027-09-30': [['Sharad Navratri Ghatasthapana', 'major']],
+  '2027-10-09': [['Dussehra / Vijayadashami (दशहरा)', 'major']],
+  '2027-10-18': [['Karwa Chauth (करवा चौथ)', 'major']],
+  '2027-10-27': [['Dhanteras (धनतेरस)', 'major']],
+  '2027-10-28': [['Narak Chaturdashi / Choti Diwali', 'major']],
+  '2027-10-29': [['Diwali / Lakshmi Puja (दीपावली)', 'major']],
+  '2027-10-30': [['Govardhan Puja', 'major']],
+  '2027-10-31': [['Bhai Dooj (भाई दूज)', 'major']],
+  '2027-11-04': [['Chhath Puja (छठ पूजा)', 'major']],
+  '2027-11-10': [['Dev Uthani Ekadashi', 'major']],
+  '2027-11-14': [['Guru Nanak Jayanti / Kartik Purnima', 'major']]
+};
+
+function getFestivalsForDate(dk) {
+  const list = [];
+  const mmdd = dk.slice(5);
+  const p = getPanchangForDate(dk);
+
+  // 1. Preloaded lunar/regional festivals
+  if (PRELOADED_FESTIVALS[dk]) {
+    PRELOADED_FESTIVALS[dk].forEach(([name, cat]) => list.push({ name, category: cat, source: 'builtin' }));
+  }
+  // 2. Fixed annual national/observance days
+  FIXED_ANNUAL_HOLIDAYS.forEach(([md, name, cat]) => {
+    if (md === mmdd && !list.some(x => x.name === name)) {
+      list.push({ name, category: cat, source: 'fixed' });
+    }
+  });
+  // 3. Auto-detected Vrats & Sankrantis (works for ANY year!)
+  if (p.tithiIdx === 11) list.push({ name: 'Shukla Ekadashi Vrat (एकादशी)', category: 'vrat', source: 'auto' });
+  if (p.tithiIdx === 26) list.push({ name: 'Krishna Ekadashi Vrat (एकादशी)', category: 'vrat', source: 'auto' });
+  if (p.tithiIdx === 15) list.push({ name: 'Purnima Vrat (पूर्णिमा)', category: 'vrat', source: 'auto' });
+  if (p.tithiIdx === 30) list.push({ name: 'Amavasya (अमावस्या)', category: 'vrat', source: 'auto' });
+  if (p.tithiIdxSS === 13 || p.tithiIdxSS === 28) list.push({ name: 'Pradosh Vrat (प्रदोष व्रत)', category: 'vrat', source: 'auto' });
+  if (p.tithiIdx === 4) list.push({ name: 'Vinayaka Chaturthi', category: 'vrat', source: 'auto' });
+  if (p.tithiIdx === 19) list.push({ name: 'Sankashti Chaturthi (संकष्टी चतुर्थी)', category: 'vrat', source: 'auto' });
+  if (p.tithiIdx === 29) list.push({ name: 'Masik Shivratri', category: 'vrat', source: 'auto' });
+  if (p.sankrantiName && !list.some(x => x.name.indexOf('Makar Sankranti') >= 0)) {
+    list.push({ name: p.sankrantiName, category: 'vrat', source: 'auto' });
+  }
+  // 4. User custom festivals
+  state.customFestivals.forEach(cf => {
+    if (cf.date === dk || (cf.repeat && cf.date.slice(5) === mmdd)) {
+      list.push({ id: cf.id, name: cf.name, category: cf.category || 'custom', note: cf.note || '', source: 'custom' });
+    }
+  });
+  return list;
+}
+
+
+
+/* ==========================================================================
+   5. SALARY, PERCENTAGE & PAYMENT ENGINE (MONTH-WISE & PER-DAY-WISE)
+   ========================================================================== */
+function calcShopSalary(shopId, mk) {
+  const ck = shopId + '|' + mk + '|' + dataVersion;
+  if (SAL_CACHE[ck]) return SAL_CACHE[ck];
+  const sh = getShopById(shopId), sAtt = getShopAtt(sh.id), totalDays = daysInMonth(mk);
+  const payType = sh.payType === 'daily' ? 'daily' : 'monthly';
+  const basic = safePosNum(sh.basicSalary, 0), hra = safePosNum(sh.hra, 0), da = safePosNum(sh.da, 0), other = safePosNum(sh.otherAllowance, 0);
+  const grossFixed = basic + hra + da + other;
+  const divisor = sh.salaryDivisorMode === '26' ? 26 : (sh.salaryDivisorMode === '30' ? 30 : totalDays);
+  const perDay = payType === 'daily' ? safePosNum(sh.dailyRate, 0) : (divisor > 0 ? grossFixed / divisor : 0);
+  const shiftHrs = Math.max(0.5, safePosNum(sh.shiftHours, 10));
+  const perHour = perDay / shiftHrs;
+  const otRate = (sh.otFixedRate > 0) ? safePosNum(sh.otFixedRate, 0) : (perHour * safePosNum(sh.otMultiplier, 1.5));
+
+  let present = 0, wfh = 0, half = 0, absent = 0, leave = 0, holiday = 0, weekoff = 0, late = 0;
+  let totalHours = 0, otHours = 0, manBonus = 0, manDed = 0;
+  const daily = [];
+
+  for (let d = 1; d <= totalDays; d++) {
+    const dk = mk + '-' + pad2(d), r = sAtt[dk];
+    if (!r) { daily.push({ dk, rec: null, estPay: 0 }); continue; }
+    let f = 0;
+    if (r.status === 'present') { present++; f = 1; }
+    else if (r.status === 'wfh') { wfh++; f = 1; }
+    else if (r.status === 'half') { half++; f = 0.5; }
+    else if (r.status === 'absent') { absent++; }
+    else if (r.status === 'leave') { leave++; f = 1; }
+    else if (r.status === 'holiday') { holiday++; f = sh.paidHolidays !== false ? 1 : 0; }
+    else if (r.status === 'weekoff') { weekoff++; f = sh.paidWeekOff !== false ? 1 : 0; }
+    if (r.isLate) late++;
+    const wh = safePosNum(r.workHours, 0), oh = safePosNum(r.otHours, 0);
+    totalHours += wh; otHours += oh;
+    manBonus += safePosNum(r.bonus, 0); manDed += safePosNum(r.deduct, 0);
+    daily.push({ dk, rec: r, estPay: Math.round(f * perDay + oh * otRate + safePosNum(r.bonus, 0) - safePosNum(r.deduct, 0)) });
+  }
+
+  const paidDays = present + wfh + half * 0.5 + leave + (sh.paidHolidays !== false ? holiday : 0) + (sh.paidWeekOff !== false ? weekoff : 0);
+  const workingMarked = present + wfh + half + absent;
+  const pct = workingMarked > 0 ? Number((((present + wfh + half * 0.5) / workingMarked) * 100).toFixed(2)) : 0;
+  const effDays = payType === 'daily' ? paidDays : Math.min(paidDays, divisor);
+  const earnedFixed = Math.round(perDay * effDays);
+  const otPay = Math.round(otHours * otRate);
+
+  let adv = 0, paid = 0, bonus = manBonus, reimb = 0, otherDed = manDed;
+  state.advances.forEach(a => {
+    if ((a.shopId || state.shops[0].id) !== sh.id) return;
+    if ((a.salaryMonth || (a.date || '').slice(0, 7)) !== mk) return;
+    const amt = safePosNum(a.amount, 0);
+    if (a.type === 'advance') adv += amt;
+    else if (a.type === 'payment') paid += amt;
+    else if (a.type === 'bonus') bonus += amt;
+    else if (a.type === 'repayment') reimb += amt;
+    else if (a.type === 'deduction') otherDed += amt;
+  });
+
+  const lateCut = safePosNum(sh.lateFixedAmount, 0) * late;
+  const pf = safePosNum(sh.pf, 0) + safePosNum(sh.esi, 0) + safePosNum(sh.tax, 0);
+  const totalEarn = Math.round(earnedFixed + otPay + bonus + reimb);
+  const totalDed = Math.round(pf + adv + lateCut + otherDed);
+  const net = Math.max(0, totalEarn - totalDed);
+  paid = Math.round(paid);
+  const due = Math.max(0, net - paid);
+  const payStatus = (net === 0 && paid === 0) ? 'NO DATA' : (paid >= net && net > 0 ? 'FULL PAID' : (paid > 0 ? 'PARTIAL' : 'UNPAID'));
+
+  const res = {
+    shopId: sh.id, shopName: sh.name, shopIcon: sh.icon || '💻', shopColor: sh.color || '#02b502',
+    payType, mk, totalDays, divisor, grossFixed, perDay, perHour, otRate, shiftHrs,
+    present, wfh, half, absent, leave, holiday, weekoff, late,
+    paidDays, pct, totalHours: Number(totalHours.toFixed(2)), otHours: Number(otHours.toFixed(2)),
+    earnedFixed, otPay, bonus: Math.round(bonus), reimb: Math.round(reimb), pf: Math.round(pf),
+    adv: Math.round(adv), lateCut: Math.round(lateCut), otherDed: Math.round(otherDed),
+    totalEarn, totalDed, net, paid, due, payStatus, daily
+  };
+  SAL_CACHE[ck] = res;
+  return res;
+}
+
+function calcAllSummary(mk) {
+  const rows = state.shops.map(s => calcShopSalary(s.id, mk));
+  const sum = k => rows.reduce((a, b) => a + Number(b[k] || 0), 0);
+  const net = sum('net'), paid = sum('paid');
+  return {
+    rows, totalDays: daysInMonth(mk),
+    present: sum('present'), wfh: sum('wfh'), half: sum('half'), absent: sum('absent'),
+    leave: sum('leave'), holiday: sum('holiday'), weekoff: sum('weekoff'),
+    paidDays: sum('paidDays'), otHours: Number(sum('otHours').toFixed(2)),
+    net, paid, due: Math.max(0, net - paid),
+    payStatus: net === 0 && paid === 0 ? 'NO DATA' : (paid >= net && net > 0 ? 'FULL PAID' : (paid > 0 ? 'PARTIAL' : 'UNPAID'))
+  };
+}
+
+/* ==========================================================================
+   6. VIEW SWITCHING, HEADER, THEME & CALENDAR RENDER
+   ========================================================================== */
+function applyTheme() {
+  let mode = state.settings.themeMode || 'light';
+  if (mode === 'auto') {
+    const now = new Date(), h = now.getHours() + now.getMinutes() / 60, p = getPanchangForDate(todayKey());
+    if (h >= p.sunriseH - 0.5 && h < p.sunriseH + 1.3) mode = 'sunrise';
+    else if (h >= p.sunriseH + 1.3 && h < p.sunsetH - 1.1) mode = 'light';
+    else if (h >= p.sunsetH - 1.1 && h < p.sunsetH + 0.8) mode = 'sunset';
+    else mode = 'dark';
+  }
+  document.body.setAttribute('data-theme', mode);
+}
+function changeThemeInstant(v) { state.settings.themeMode = v; saveState(true); applyTheme(); }
+
+function openView(v) {
+  closeAllMenus();
+  state.activeView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.getElementById('appWrap').classList.toggle('wide-view', v === 'graphs' || v === 'salary');
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function onBackTap() {
+  if (state.activeView === 'calendar') openView('shops');
+  else openView('calendar');
+}
+function onTitleTap() {
+  if (state.activeView === 'calendar') openView('shops');
+}
+
+function updateHeader() {
+  const sh = getActiveShop();
+  const v = state.activeView;
+  const titles = {
+    shops: ['🏪', 'All Shops / Works'],
+    graphs: ['📊', 'Monthly Trends & Graphs'],
+    salary: ['💰', 'Salary & Payslip'],
+    panchang: ['🪔', 'Panchang & Tyohar'],
+    notifications: ['🔔', 'Notifications'],
+    settings: ['⚙️', 'Settings & Backup']
+  };
+  if (v === 'calendar') {
+    document.getElementById('hdrIcon').textContent = sh.icon || '💻';
+    document.getElementById('hdrTitle').textContent = sh.name;
+  } else {
+    document.getElementById('hdrIcon').textContent = titles[v][0];
+    document.getElementById('hdrTitle').textContent = titles[v][1];
+  }
+  document.getElementById('hdrYear').textContent = state.currentMonth.slice(0, 4);
+  const unread = state.notificationsLog.filter(n => !n.read).length;
+  const bd = document.getElementById('topBellDot');
+  bd.textContent = unread; bd.classList.toggle('show', unread > 0);
+}
+
+function updateStrip() {
+  const strip = document.getElementById('miniStrip'), txt = document.getElementById('miniStripTxt'), btn = document.getElementById('btnMiniSync');
+  const online = navigator.onLine, hasCloud = Boolean(state.settings.gasUrl);
+  const pend = (state.syncMeta.dirty ? 1 : 0) + pendingPhotoCount;
+  if (!online) {
+    strip.classList.add('show');
+    txt.textContent = '🟠 Offline Mode — data device par safe save ho raha hai' + (hasCloud && pend ? (' (' + pend + ' pending)') : '.');
+    btn.style.display = 'none';
+  } else if (hasCloud && pend && !isSyncInFlight) {
+    strip.classList.add('show');
+    txt.textContent = '☁️ ' + pend + ' offline change Google Drive/Sheets sync pending.';
+    btn.style.display = 'inline-flex';
+  } else strip.classList.remove('show');
+}
+
+function renderCurrentView() {
+  updateHeader();
+  updateStrip();
+  if (state.activeView === 'calendar') renderCalendar();
+  else if (state.activeView === 'shops') renderShops();
+  else if (state.activeView === 'graphs') renderGraphs();
+  else if (state.activeView === 'salary') renderSalary();
+  else if (state.activeView === 'panchang') { document.getElementById('pnDateInput').value = state.selectedDate || todayKey(); renderPanchangView(state.selectedDate || todayKey()); renderPanchangFestList(); }
+  else if (state.activeView === 'notifications') renderNotifs();
+  else if (state.activeView === 'settings') renderSettings();
+}
+
+function shiftMonth(d) {
+  const p = state.currentMonth.split('-').map(Number);
+  const dt = new Date(p[0], p[1] - 1 + d, 1);
+  state.currentMonth = dt.getFullYear() + '-' + pad2(dt.getMonth() + 1);
+  modalYear = dt.getFullYear();
+  renderCurrentView();
+}
+function jumpToToday() { const tk = todayKey(); state.currentMonth = tk.slice(0, 7); state.selectedDate = tk; renderCurrentView(); }
+function openMonthPickerModal() { document.getElementById('mpInput').value = state.currentMonth; openModal('monthPickerModal'); }
+function applyMonthPicker() { const v = document.getElementById('mpInput').value; if (v) { state.currentMonth = v; modalYear = Number(v.slice(0, 4)); } closeModal('monthPickerModal'); renderCurrentView(); }
+
+function openYearModal() { modalYear = Number(state.currentMonth.slice(0, 4)); renderYearGrid(); openModal('yearModal'); }
+function shiftModalYear(delta) { modalYear += delta; renderYearGrid(); }
+function renderYearGrid() {
+  document.getElementById('yrModNum').textContent = modalYear;
+  const sh = getActiveShop();
+  document.getElementById('yearGridWrap').innerHTML = Array.from({ length: 12 }, (_, i) => {
+    const mk = modalYear + '-' + pad2(i + 1);
+    const s = calcShopSalary(sh.id, mk);
+    return '<div class="yr-tile ' + (mk === state.currentMonth ? 'cur' : '') + '" onclick="state.currentMonth=\'' + mk + '\';closeModal(\'yearModal\');renderCurrentView()">' +
+      '<b>' + monthShort(i) + '</b><div style="font-size:11px;color:var(--success);margin-top:2px;">P:' + (s.present + s.wfh) + ' H:' + s.half + ' A:' + s.absent + '</div>' +
+      '<div style="font-size:11px;font-weight:700;">' + formatINR(s.net) + '</div></div>';
+  }).join('');
+}
+
+function renderCalendar() {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), mk = state.currentMonth;
+  const y = Number(mk.slice(0, 4)), m = Number(mk.slice(5, 7));
+  document.getElementById('calMonthLabel').textContent = monthLabelShort(mk);
+  const firstDow = new Date(y, m - 1, 1).getDay(), dim = daysInMonth(mk), tk = todayKey();
+  const cells = [];
+
+  for (let i = 0; i < firstDow; i++) cells.push('<div class="cal-cell empty"></div>');
+  for (let d = 1; d <= dim; d++) {
+    const dk = mk + '-' + pad2(d), r = sAtt[dk];
+    const cls = ['cal-cell'];
+    if (r) cls.push('st-' + r.status);
+    if (dk === state.selectedDate) cls.push('is-selected');
+    if (dk === tk) cls.push('is-today');
+
+    let extras = '';
+    if (r && r.otHours > 0) extras += '<div class="cal-ot-tri" title="OT ' + r.otHours + 'h"></div><div class="cal-ot-lbl">+' + r.otHours + 'h</div>';
+    if (r && r.mode === 'live') extras += '<div class="cal-live-dot" title="Live GPS/Photo"></div>';
+    if (state.settings.showFestDot) {
+      const maj = getFestivalsForDate(dk).find(f => f.category === 'major' || f.category === 'national' || f.category === 'custom');
+      if (maj) extras += '<div class="cal-fest-dot" title="' + escHtml(maj.name) + '">🪔</div>';
+    }
+    let sub = '';
+    if (r && r.status === 'holiday') sub = 'Hol';
+    else if (r && r.status === 'leave') sub = 'Leave';
+    else if (r && r.status === 'weekoff') sub = 'Off';
+    else if (r && r.status === 'wfh') sub = 'WFH';
+    else if (r && r.note) sub = r.note;
+
+    cells.push('<div class="' + cls.join(' ') + '" data-dk="' + dk + '" onclick="onDateTap(event,\'' + dk + '\')">' +
+      '<div class="cal-num">' + d + '</div>' +
+      (sub ? '<div class="cal-sub">' + escHtml(sub) + '</div>' : '') + extras + '</div>');
+  }
+  const rem = (firstDow + dim) % 7;
+  if (rem !== 0) for (let i = 0; i < 7 - rem; i++) cells.push('<div class="cal-cell empty"></div>');
+  document.getElementById('calGrid').innerHTML = cells.join('');
+
+  // Bottom Summary Card
+  const c = calcShopSalary(sh.id, mk);
+  const prevC = calcShopSalary(sh.id, prevMonthKey(mk));
+  const dPres = (c.present + c.wfh) - (prevC.present + prevC.wfh);
+  const dAbs = c.absent - prevC.absent;
+
+  const pct = Math.min(100, Math.round(c.pct));
+  const rad = 24, circ = 2 * Math.PI * rad, dashOff = circ * (1 - pct / 100);
+  document.getElementById('sumRingSvg').innerHTML =
+    '<circle cx="32" cy="32" r="' + rad + '" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="5"/>' +
+    '<circle cx="32" cy="32" r="' + rad + '" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + dashOff.toFixed(1) + '" transform="rotate(-90 32 32)"/>' +
+    '<text x="32" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">' + pct + '%</text>';
+  document.getElementById('sumTrendSub').textContent = 'vs last month: ' + (dPres >= 0 ? '+' : '') + dPres + ' present · ' + (dAbs >= 0 ? '+' : '') + dAbs + ' absent';
+
+  document.getElementById('sumPresent').textContent = 'Present : ' + (c.present + c.wfh);
+  document.getElementById('sumAbsent').textContent = 'Absent : ' + c.absent;
+  document.getElementById('sumHalf').textContent = 'Half Days : ' + c.half;
+  document.getElementById('sumOT').textContent = 'OverTime : ' + c.otHours + 'h';
+  document.getElementById('sumPct').textContent = 'Percentage : ' + c.pct.toFixed(2) + '%';
+
+  const extrasB = [];
+  if (c.holiday) extrasB.push('<span class="badge" style="background:#ede9fe;color:#6d28d9;">Hol: ' + c.holiday + '</span>');
+  if (c.leave) extrasB.push('<span class="badge b-info">Leave: ' + c.leave + '</span>');
+  if (c.weekoff) extrasB.push('<span class="badge" style="background:var(--soft-border);color:var(--text-muted);">Off: ' + c.weekoff + '</span>');
+  document.getElementById('sumExtraBadges').innerHTML = extrasB.join('');
+
+  document.getElementById('sumPayNet').innerHTML = '<b>Net:</b> ' + formatINR(c.net);
+  document.getElementById('sumPayPaid').innerHTML = '<b>Paid:</b> ' + formatINR(c.paid);
+  document.getElementById('sumPayDue').innerHTML = '<b>Due:</b> ' + formatINR(c.due);
+  const pb = document.getElementById('sumPayBadge');
+  pb.textContent = c.payStatus;
+  pb.className = 'badge ' + (c.payStatus === 'FULL PAID' ? 'b-ok' : (c.payStatus === 'PARTIAL' ? 'b-warn' : 'b-err'));
+
+  const qLive = document.getElementById('qbLiveBtn'), qTxt = document.getElementById('qbLiveTxt');
+  const ap = state.activePunches[sh.id];
+  if (!state.settings.enableLiveMode) { qLive.className = 'qb-btn'; qTxt.textContent = 'Live OFF'; }
+  else if (ap) { qLive.className = 'qb-btn live-open'; qTxt.textContent = 'Punch Out'; }
+  else { qLive.className = 'qb-btn live-on'; qTxt.textContent = 'Live Punch'; }
+}
+
+/* ==========================================================================
+   7. FLOATING DATE POPUP CONTEXT MENU (EXACT SCREENSHOT INTERACTION!)
+   ========================================================================== */
+function closeAllMenus() {
+  document.getElementById('ctxBackdrop').classList.remove('open');
+  document.getElementById('ctxMenu').classList.remove('open');
+  document.getElementById('overflowMenu').classList.remove('open');
+}
+function toggleOverflowMenu() {
+  const m = document.getElementById('overflowMenu');
+  const willOpen = !m.classList.contains('open');
+  closeAllMenus();
+  if (willOpen) { m.classList.add('open'); document.getElementById('ctxBackdrop').classList.add('open'); }
+}
+
+function onDateTap(evt, dk) {
+  evt.stopPropagation();
+  state.selectedDate = dk;
+  ctxTargetDate = dk;
+  renderCalendar();
+  const cellEl = document.querySelector('.cal-cell[data-dk="' + dk + '"]');
+  openCtxMenuAt(cellEl, 'main');
+}
+
+function openCtxMenuAt(anchorEl, level) {
+  const menu = document.getElementById('ctxMenu');
+  const sh = getActiveShop(), r = getShopAtt(sh.id)[ctxTargetDate] || {};
+  let html = '';
+
+  if (level === 'main') {
+    const f = getFestivalsForDate(ctxTargetDate)[0];
+    html =
+      '<div class="ctx-hdr"><span>' + ctxTargetDate + (f ? ' 🪔' : '') + '</span><span>' + escHtml(sh.icon || '') + '</span></div>' +
+      '<button class="ctx-row" onclick="quickSetDate(\'present\')"><span class="ic" style="color:#02b502;font-weight:900;">✓</span>Present</button>' +
+      '<button class="ctx-row" onclick="quickSetDate(\'absent\')"><span class="ic" style="color:#e53935;font-weight:900;">✕</span>Absent</button>' +
+      '<button class="ctx-row" onclick="quickSetDate(\'half\')"><span class="ic" style="color:#ff7300;">◧</span>Half Day</button>' +
+      '<button class="ctx-row" onclick="closeAllMenus();openOtModal()"><span class="ic" style="color:#16a34a;">◷</span>OverTime' + (r.otHours ? ' (' + r.otHours + 'h)' : '') + '</button>' +
+      '<button class="ctx-row" onclick="closeAllMenus();openTimeModal()"><span class="ic" style="color:#0284c7;">🕒</span>In / Out time</button>' +
+      '<button class="ctx-row" onclick="openCtxMenuAt(null,\'shift\')"><span class="ic">🕐</span>Shift<span class="tri">▸</span></button>' +
+      '<button class="ctx-row" onclick="openCtxMenuAt(null,\'mode\')"><span class="ic" style="color:#64748b;">💼</span>Work mode<span class="tri">▸</span></button>' +
+      '<button class="ctx-row" onclick="openCtxMenuAt(null,\'more\')"><span class="ic">⋯</span>More Options<span class="tri">▸</span></button>' +
+      '<div class="ctx-sep"></div>' +
+      '<button class="ctx-row" onclick="quickClearDate()"><span class="ic">☐</span>Clear</button>';
+  } else if (level === 'shift') {
+    html = '<button class="ctx-row ctx-back" onclick="openCtxMenuAt(null,\'main\')">‹ Back</button>' +
+      (state.settings.shiftPresets || []).map(p =>
+        '<button class="ctx-row" onclick="applyShiftToDate(\'' + escHtml(p.name) + '\',\'' + p.start + '\',\'' + p.end + '\',' + p.hours + ')"><span class="ic">🕒</span>' + escHtml(p.name) + '<span class="tri">' + p.hours + 'h</span></button>'
+      ).join('');
+  } else if (level === 'mode') {
+    html = '<button class="ctx-row ctx-back" onclick="openCtxMenuAt(null,\'main\')">‹ Back</button>' +
+      '<button class="ctx-row" onclick="quickSetMode(\'manual\')"><span class="ic">✏️</span>Manual Mode</button>' +
+      '<button class="ctx-row" onclick="closeAllMenus();openLivePunchModal()"><span class="ic">📍</span>Live (GPS+Photo)' + (state.settings.enableLiveMode ? '' : ' [OFF]') + '</button>' +
+      '<button class="ctx-row" onclick="quickSetDate(\'wfh\')"><span class="ic">🏠</span>WFH / Field</button>';
+  } else if (level === 'more') {
+    html = '<button class="ctx-row ctx-back" onclick="openCtxMenuAt(null,\'main\')">‹ Back</button>' +
+      '<button class="ctx-row" onclick="quickSetDate(\'holiday\')"><span class="ic">🎉</span>Holiday</button>' +
+      '<button class="ctx-row" onclick="quickSetDate(\'leave\')"><span class="ic">📝</span>Paid Leave</button>' +
+      '<button class="ctx-row" onclick="quickSetDate(\'weekoff\')"><span class="ic">🛋️</span>Weekly Off</button>' +
+      '<button class="ctx-row" onclick="closeAllMenus();openTimeModal()"><span class="ic">🗒️</span>Note / Bonus / Fine</button>' +
+      '<button class="ctx-row" onclick="closeAllMenus();openPayModal(state.activeShopId)"><span class="ic">💸</span>Advance / Pay</button>' +
+      '<button class="ctx-row" onclick="closeAllMenus();state.selectedDate=ctxTargetDate;openView(\'panchang\')"><span class="ic">🪔</span>Panchang &amp; Tyohar</button>';
+  }
+
+  menu.innerHTML = html;
+  menu.classList.add('open');
+  document.getElementById('ctxBackdrop').classList.add('open');
+
+  if (anchorEl) {
+    const rect = anchorEl.getBoundingClientRect();
+    const mw = 224, mh = menu.offsetHeight || 360;
+    let left = rect.right - mw + 36;
+    if (rect.left > window.innerWidth / 2) left = rect.left - mw + rect.width;
+    left = Math.max(8, Math.min(window.innerWidth - mw - 8, left));
+    let top = rect.bottom + 2;
+    if (top + mh > window.innerHeight - 10) top = Math.max(10, Math.min(window.innerHeight - mh - 10, rect.top - mh + 30));
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+  } else {
+    const curT = parseFloat(menu.style.top) || 120, mh = menu.offsetHeight || 280;
+    if (curT + mh > window.innerHeight - 10) menu.style.top = Math.max(10, window.innerHeight - mh - 10) + 'px';
+  }
+}
+
+function quickSetDate(status) {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), dk = ctxTargetDate, prev = sAtt[dk] || {};
+  const shiftH = Math.max(0.5, safePosNum(sh.shiftHours, 10));
+  if (state.activePunches[sh.id]?.date === dk) delete state.activePunches[sh.id];
+  let inT = prev.inTime || '', outT = prev.outTime || '', wh = prev.workHours || 0, oh = prev.otHours || 0;
+  if (status === 'present' || status === 'wfh') { inT = inT || sh.shiftStart; outT = outT || sh.shiftEnd; wh = calcHrs(inT, outT, prev.breakMin || 0) || shiftH; }
+  else if (status === 'half') { inT = inT || sh.shiftStart; outT = ''; wh = Number((shiftH / 2).toFixed(2)); oh = 0; }
+  else { inT = ''; outT = ''; wh = 0; oh = 0; }
+  sAtt[dk] = Object.assign({}, prev, { shopId: sh.id, date: dk, status, mode: prev.mode || 'manual', inTime: inT, outTime: outT, workHours: wh, otHours: oh, bonus: safePosNum(prev.bonus, 0), deduct: safePosNum(prev.deduct, 0), updatedAt: new Date().toISOString() });
+  closeAllMenus(); saveState(); renderCalendar();
+}
+function quickSetMode(m) {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), dk = ctxTargetDate;
+  if (!sAtt[dk]) sAtt[dk] = { shopId: sh.id, date: dk, status: 'present', mode: m, inTime: sh.shiftStart, outTime: sh.shiftEnd, workHours: sh.shiftHours, otHours: 0 };
+  else sAtt[dk].mode = m;
+  closeAllMenus(); saveState(); renderCalendar(); toast('Mode set: ' + m, 'ok');
+}
+function applyShiftToDate(name, start, end, hrs) {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), dk = ctxTargetDate, prev = sAtt[dk] || {};
+  sAtt[dk] = Object.assign({}, prev, { shopId: sh.id, date: dk, status: prev.status || 'present', mode: prev.mode || 'manual', shiftName: name, inTime: start, outTime: end, workHours: hrs, otHours: Math.max(0, Number((hrs - safePosNum(sh.shiftHours, 10)).toFixed(2))), updatedAt: new Date().toISOString() });
+  closeAllMenus(); saveState(); renderCalendar(); toast(name + ' applied!', 'ok');
+}
+function quickClearDate() {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id);
+  delete sAtt[ctxTargetDate];
+  if (state.activePunches[sh.id]?.date === ctxTargetDate) delete state.activePunches[sh.id];
+  closeAllMenus(); saveState(); renderCalendar();
+}
+
+function openOtModal() {
+  const r = getShopAtt(state.activeShopId)[ctxTargetDate] || {};
+  document.getElementById('otDateLbl').textContent = ctxTargetDate;
+  document.getElementById('otHoursInp').value = r.otHours || 2;
+  openModal('otModal');
+}
+function saveOtModal() {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), dk = ctxTargetDate, oh = safePosNum(document.getElementById('otHoursInp').value, 0);
+  const prev = sAtt[dk] || { shopId: sh.id, date: dk, status: 'present', mode: 'manual', inTime: sh.shiftStart, outTime: sh.shiftEnd, workHours: sh.shiftHours };
+  prev.otHours = oh; prev.updatedAt = new Date().toISOString();
+  sAtt[dk] = prev;
+  closeModal('otModal'); saveState(); renderCalendar(); toast('OT saved: ' + oh + 'h', 'ok');
+}
+
+async function openTimeModal() {
+  const sh = getActiveShop(), r = getShopAtt(sh.id)[ctxTargetDate] || {};
+  document.getElementById('tmDateLbl').textContent = ctxTargetDate;
+  document.getElementById('tmShift').innerHTML = '<option value="">-- Custom --</option>' + (state.settings.shiftPresets || []).map(p => '<option value="' + escHtml(p.name) + '">' + escHtml(p.name) + '</option>').join('');
+  document.getElementById('tmShift').value = r.shiftName || '';
+  document.getElementById('tmIn').value = r.inTime || sh.shiftStart;
+  document.getElementById('tmOut').value = r.outTime || sh.shiftEnd;
+  document.getElementById('tmBreak').value = safePosNum(r.breakMin, 0);
+  document.getElementById('tmBonus').value = safePosNum(r.bonus, 0);
+  document.getElementById('tmDeduct').value = safePosNum(r.deduct, 0);
+  document.getElementById('tmNote').value = r.note || '';
+  document.getElementById('tmMeta').innerHTML = r.gps ? ('📍 GPS: <a target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q=' + encodeURIComponent(r.gps) + '">' + escHtml(r.gps) + '</a>') : '';
+  const sw = document.getElementById('tmSelfies'); sw.innerHTML = '';
+  for (const k of ['in', 'out']) {
+    const u = safeHttpUrl(r[k === 'in' ? 'photoInUrl' : 'photoOutUrl']);
+    if (u) sw.innerHTML += '<a class="badge b-info" target="_blank" rel="noopener noreferrer" href="' + escHtml(u) + '">📸 ' + k.toUpperCase() + ' Drive</a>';
+    else { const loc = await getSelfieLocal(sh.id, ctxTargetDate, k); if (loc?.dataUrl) sw.innerHTML += '<img src="' + loc.dataUrl + '" class="thumb" title="' + k + ' selfie"/>'; }
+  }
+  openModal('timeModal');
+}
+function applyTmShift() {
+  const n = document.getElementById('tmShift').value;
+  const p = (state.settings.shiftPresets || []).find(x => x.name === n);
+  if (p) { document.getElementById('tmIn').value = p.start; document.getElementById('tmOut').value = p.end; }
+}
+function saveTimeModal() {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), dk = ctxTargetDate, prev = sAtt[dk] || {};
+  const inT = document.getElementById('tmIn').value, outT = document.getElementById('tmOut').value, brk = safePosNum(document.getElementById('tmBreak').value, 0);
+  const wh = calcHrs(inT, outT, brk), shiftH = Math.max(0.5, safePosNum(sh.shiftHours, 10));
+  sAtt[dk] = Object.assign({}, prev, {
+    shopId: sh.id, date: dk, status: prev.status || 'present', mode: prev.mode || 'manual',
+    shiftName: document.getElementById('tmShift').value, inTime: inT, outTime: outT, breakMin: brk,
+    workHours: wh, otHours: Math.max(0, Number((wh - shiftH).toFixed(2))),
+    bonus: safePosNum(document.getElementById('tmBonus').value, 0), deduct: safePosNum(document.getElementById('tmDeduct').value, 0),
+    note: document.getElementById('tmNote').value.trim(), updatedAt: new Date().toISOString()
+  });
+  closeModal('timeModal'); saveState(); renderCalendar(); toast('Time & details saved!', 'ok');
+}
+
+/* Live GPS + Camera Punch Modal */
+function stopCam() {
+  if (liveCamStream) { liveCamStream.getTracks().forEach(t => t.stop()); liveCamStream = null; }
+  const w = document.getElementById('lvCamWrap'); if (w) w.classList.remove('show');
+}
+function openLivePunchModal() {
+  liveCapturedDataUrl = ''; liveFetchedGps = '';
+  const sh = getActiveShop();
+  document.getElementById('lvShopLbl').textContent = sh.name;
+  const on = Boolean(state.settings.enableLiveMode);
+  document.getElementById('lvOffBox').style.display = on ? 'none' : 'block';
+  document.getElementById('lvOnBox').style.display = on ? 'block' : 'none';
+  if (on) {
+    document.getElementById('lvBadges').innerHTML =
+      '<span class="badge ' + (state.settings.enableGps ? 'b-ok' : 'b-warn') + '">GPS: ' + (state.settings.enableGps ? 'ON' : 'OFF') + '</span>' +
+      '<span class="badge ' + (state.settings.enableSelfie ? 'b-ok' : 'b-warn') + '">Photo: ' + (state.settings.enableSelfie ? 'ON' : 'OFF') + '</span>' +
+      '<button class="badge b-info" style="border:none;cursor:pointer;" onclick="stopCam();closeModal(\'liveModal\');openView(\'settings\')">Settings</button>';
+    document.getElementById('lvGpsLine').style.display = state.settings.enableGps ? 'block' : 'none';
+    document.getElementById('lvCamBox').style.display = state.settings.enableSelfie ? 'block' : 'none';
+    document.getElementById('lvPicPrev').innerHTML = '';
+    document.getElementById('lvClearPic').style.display = 'none';
+    document.getElementById('lvPicStat').textContent = '';
+    document.getElementById('lvNote').value = '';
+    const ap = state.activePunches[sh.id], btn = document.getElementById('lvActionBtn');
+    btn.className = ap ? 'btn btn-red' : 'btn btn-green';
+    btn.textContent = ap ? ('🔴 PUNCH OUT (' + ap.date + ')') : '🟢 LIVE PUNCH IN';
+    if (state.settings.enableGps && navigator.geolocation) {
+      document.getElementById('lvGpsLine').textContent = '📍 Fetching GPS...';
+      navigator.geolocation.getCurrentPosition(
+        p => { liveFetchedGps = p.coords.latitude.toFixed(5) + ',' + p.coords.longitude.toFixed(5); document.getElementById('lvGpsLine').textContent = '📍 ' + liveFetchedGps + ' ✓'; },
+        () => { document.getElementById('lvGpsLine').textContent = '📍 GPS unavailable / permission off'; },
+        { timeout: 4000 }
+      );
+    }
+  }
+  openModal('liveModal');
+}
+function quickEnableLive() { state.settings.enableLiveMode = true; saveState(true); openLivePunchModal(); }
+async function startLiveCam() {
+  if (!navigator.mediaDevices?.getUserMedia) { toast('Camera unavailable (HTTPS required).', 'warn'); return; }
+  try { liveCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }); document.getElementById('lvVideo').srcObject = liveCamStream; document.getElementById('lvCamWrap').classList.add('show'); }
+  catch (e) { toast('Camera permission denied.', 'warn'); }
+}
+function snapLivePic() {
+  const v = document.getElementById('lvVideo'), c = document.getElementById('lvCanvas');
+  if (v?.videoWidth > 0) { c.width = 240; c.height = Math.round(240 * (v.videoHeight / v.videoWidth)); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); liveCapturedDataUrl = c.toDataURL('image/jpeg', 0.62); }
+  stopCam();
+  document.getElementById('lvPicPrev').innerHTML = liveCapturedDataUrl ? '<img src="' + liveCapturedDataUrl + '" class="thumb"/>' : '';
+  document.getElementById('lvClearPic').style.display = liveCapturedDataUrl ? 'inline-flex' : 'none';
+  document.getElementById('lvPicStat').textContent = liveCapturedDataUrl ? 'Ready!' : '';
+}
+function clearLivePic() { liveCapturedDataUrl = ''; document.getElementById('lvPicPrev').innerHTML = ''; document.getElementById('lvClearPic').style.display = 'none'; document.getElementById('lvPicStat').textContent = ''; }
+async function executeLivePunch() {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), now = new Date(), tk = todayKey();
+  const tStr = pad2(now.getHours()) + ':' + pad2(now.getMinutes()), note = document.getElementById('lvNote').value.trim();
+  const ap = state.activePunches[sh.id];
+  if (!ap) {
+    state.activePunches[sh.id] = { shopId: sh.id, date: tk, inTimestamp: now.getTime(), inTimeStr: tStr, gps: liveFetchedGps };
+    const prev = sAtt[tk] || {};
+    sAtt[tk] = Object.assign({}, prev, { shopId: sh.id, date: tk, status: 'present', mode: 'live', inTime: tStr, outTime: '', workHours: 0, otHours: 0, gps: liveFetchedGps || prev.gps || '', photoInUrl: liveCapturedDataUrl ? 'LOCAL_IDB' : (prev.photoInUrl || ''), note: note || prev.note || '', updatedAt: now.toISOString() });
+    if (liveCapturedDataUrl) { await saveSelfieLocal(sh.id, tk, 'in', liveCapturedDataUrl); if (state.settings.gasUrl && navigator.onLine) uploadSelfieAsync(sh.id, tk, 'in', liveCapturedDataUrl); }
+    addNotif('punch', 'in|' + sh.id + '|' + tk, 'Punch-In: ' + sh.name, formatTime12(tStr));
+    toast('Live Punch-In done!', 'ok');
+  } else {
+    const dt = ap.date || tk, prev = sAtt[dt] || {}, shiftH = Math.max(0.5, safePosNum(sh.shiftHours, 10));
+    const wh = ap.inTimestamp ? Math.max(0, Math.min(24, Number(((now.getTime() - ap.inTimestamp) / 3600000).toFixed(2)))) : calcHrs(ap.inTimeStr, tStr, 0);
+    sAtt[dt] = Object.assign({}, prev, { shopId: sh.id, date: dt, status: wh > 0 && wh < shiftH * 0.6 ? 'half' : 'present', mode: 'live', inTime: ap.inTimeStr || sh.shiftStart, outTime: tStr, workHours: wh, otHours: Math.max(0, Number((wh - shiftH).toFixed(2))), gps: liveFetchedGps || prev.gps || '', photoOutUrl: liveCapturedDataUrl ? 'LOCAL_IDB' : (prev.photoOutUrl || ''), note: note || prev.note || '', updatedAt: now.toISOString() });
+    delete state.activePunches[sh.id];
+    if (liveCapturedDataUrl) { await saveSelfieLocal(sh.id, dt, 'out', liveCapturedDataUrl); if (state.settings.gasUrl && navigator.onLine) uploadSelfieAsync(sh.id, dt, 'out', liveCapturedDataUrl); }
+    addNotif('punch', 'out|' + sh.id + '|' + dt, 'Punch-Out: ' + sh.name, wh + 'h saved');
+    toast('Live Punch-Out: ' + wh + 'h', 'ok');
+  }
+  stopCam(); closeModal('liveModal'); saveState(); renderCurrentView();
+}
+
+/* ==========================================================================
+   8. SHOPS, GRAPHS, SALARY, PAYSLIP, PANCHANG, NOTIFICATIONS & SETTINGS
+   ========================================================================== */
+function renderShops() {
+  const all = calcAllSummary(state.currentMonth), tk = todayKey();
+  document.getElementById('shopsCountTxt').textContent = state.shops.length;
+  document.getElementById('shopsTotalLine').innerHTML = 'Combined (' + monthLabelShort(state.currentMonth) + '): Net <b>' + formatINR(all.net) + '</b> • Paid <b>' + formatINR(all.paid) + '</b> • Due <b style="color:var(--danger);">' + formatINR(all.due) + '</b>';
+  document.getElementById('shopsListWrap').innerHTML = all.rows.map(r => {
+    const tr = getShopAtt(r.shopId)[tk];
+    const stCls = r.payStatus === 'FULL PAID' ? 'b-ok' : (r.payStatus === 'PARTIAL' ? 'b-warn' : 'b-err');
+    return '<div class="shop-row-card" style="border-left-color:' + escHtml(r.shopColor) + ';" onclick="state.activeShopId=\'' + escHtml(r.shopId) + '\';saveState(true);openView(\'calendar\')">' +
+      '<div class="shop-row-top"><div class="shop-row-name">' + escHtml(r.shopIcon) + ' ' + escHtml(r.shopName) + (r.shopId === state.activeShopId ? ' <span class="badge b-ok">Active</span>' : '') + '</div>' +
+      '<span class="badge ' + stCls + '">' + r.payStatus + '</span></div>' +
+      '<div class="shop-row-stats"><span>' + (r.payType === 'daily' ? ('₹' + r.perDay + '/day') : 'Monthly') + '</span><span>P:' + (r.present + r.wfh) + ' H:' + r.half + ' A:' + r.absent + '</span><span>Net: <b>' + formatINR(r.net) + '</b></span><span>Due: <b style="color:var(--danger);">' + formatINR(r.due) + '</b></span>' + (tr ? '<span>Today: <b>' + statusLbl(tr.status) + '</b></span>' : '') + '</div>' +
+      '<div class="shop-row-acts" onclick="event.stopPropagation()">' +
+        '<button class="btn btn-green btn-sm" onclick="state.activeShopId=\'' + escHtml(r.shopId) + '\';openView(\'calendar\')">Calendar</button>' +
+        '<button class="btn btn-blue btn-sm" onclick="openPayModal(\'' + escHtml(r.shopId) + '\')">💸 Pay</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="openShopModal(\'' + escHtml(r.shopId) + '\')">Edit</button>' +
+        (state.shops.length > 1 ? '<button class="btn btn-red btn-sm" onclick="deleteShop(\'' + escHtml(r.shopId) + '\')">Del</button>' : '') +
+      '</div></div>';
+  }).join('');
+}
+function openShopModal(id) {
+  const s = id ? getShopById(id) : null;
+  document.getElementById('smTitle').textContent = s ? 'Edit Shop / Work' : '🏪 Add Shop / Work';
+  document.getElementById('smId').value = s ? s.id : '';
+  document.getElementById('smName').value = s ? s.name : '';
+  document.getElementById('smIcon').value = s ? (s.icon || '💻') : '🏪';
+  document.getElementById('smPayType').value = s ? (s.payType || 'monthly') : 'monthly';
+  document.getElementById('smDaily').value = s ? safePosNum(s.dailyRate, 600) : 600;
+  document.getElementById('smBasic').value = s ? safePosNum(s.basicSalary, 15000) : 15000;
+  document.getElementById('smStart').value = s ? (s.shiftStart || '11:00') : '11:00';
+  document.getElementById('smEnd').value = s ? (s.shiftEnd || '21:00') : '21:00';
+  document.getElementById('smHrs').value = s ? safePosNum(s.shiftHours, 10) : 10;
+  document.getElementById('smWO').value = String(s && s.weekOffDay != null ? s.weekOffDay : 0);
+  document.getElementById('smColor').value = s ? (s.color || '#02b502') : ['#02b502','#2563eb','#7c3aed','#ea580c','#db2777'][state.shops.length % 5];
+  toggleSmPay(); openModal('shopModal');
+}
+function toggleSmPay() {
+  const d = document.getElementById('smPayType').value === 'daily';
+  document.getElementById('smDailyWrap').style.display = d ? 'block' : 'none';
+  document.querySelectorAll('.sm-mo').forEach(e => { e.style.display = d ? 'none' : 'block'; });
+}
+function saveShopModal() {
+  const nm = document.getElementById('smName').value.trim(); if (!nm) { toast('Shop name likhein!', 'err'); return; }
+  const id = document.getElementById('smId').value;
+  const p = {
+    name: nm, icon: document.getElementById('smIcon').value, payType: document.getElementById('smPayType').value,
+    dailyRate: safePosNum(document.getElementById('smDaily').value, 0), basicSalary: safePosNum(document.getElementById('smBasic').value, 0),
+    shiftStart: document.getElementById('smStart').value || '11:00', shiftEnd: document.getElementById('smEnd').value || '21:00',
+    shiftHours: Math.max(0.5, safePosNum(document.getElementById('smHrs').value, 10)), weekOffDay: Number(document.getElementById('smWO').value),
+    color: document.getElementById('smColor').value
+  };
+  if (id) { const i = state.shops.findIndex(x => x.id === id); if (i >= 0) state.shops[i] = Object.assign({}, state.shops[i], p); }
+  else { const nid = 'shop_' + Date.now(); state.shops.push(Object.assign({}, DEFAULT_SHOP, p, { id: nid, code: 'SHOP-' + (state.shops.length + 1) })); state.attendance[nid] = {}; state.activeShopId = nid; }
+  closeModal('shopModal'); saveState(); renderCurrentView(); toast('Shop saved!', 'ok');
+}
+function deleteShop(id) {
+  if (state.shops.length <= 1) { toast('Kam se kam 1 shop zaroori hai.', 'warn'); return; }
+  openConfirm('Delete Shop?', 'Shop aur uska data delete ho jayega.', () => {
+    state.shops = state.shops.filter(x => x.id !== id); delete state.attendance[id]; delete state.activePunches[id];
+    state.advances = state.advances.filter(a => a.shopId !== id);
+    if (state.activeShopId === id) state.activeShopId = state.shops[0].id;
+    saveState(); renderCurrentView();
+  });
+}
+function loadDemoFiveShops() {
+  const list = [
+    { name: 'Classic Computer', icon: '💻', color: '#02b502', payType: 'monthly', basicSalary: 15000, shiftStart: '11:00', shiftEnd: '21:00', shiftHours: 10 },
+    { name: 'Mobile Repair Shop', icon: '📱', color: '#2563eb', payType: 'daily', dailyRate: 600, shiftStart: '10:00', shiftEnd: '19:00', shiftHours: 9 },
+    { name: 'CSC Digital Point', icon: '🏢', color: '#7c3aed', payType: 'monthly', basicSalary: 12000, shiftStart: '10:30', shiftEnd: '18:30', shiftHours: 8 },
+    { name: 'Field Service Work', icon: '🚚', color: '#ea580c', payType: 'daily', dailyRate: 800, shiftStart: '09:00', shiftEnd: '17:00', shiftHours: 8 }
+  ];
+  let add = 0;
+  list.forEach((it, idx) => {
+    if (state.shops.some(s => s.name === it.name)) return;
+    const id = 'shop_demo_' + (idx + 2);
+    state.shops.push(Object.assign({}, DEFAULT_SHOP, it, { id, code: 'SHOP-' + (idx + 2) }));
+    state.attendance[id] = {}; add++;
+  });
+  saveState(); renderCurrentView(); toast(add ? (add + ' demo shops added!') : 'Demo shops already exist.', 'ok');
+}
+
+/* Graphs */
+function setGraphScope(s) { state.graphScope = s; renderGraphs(); }
+function renderGraphs() {
+  const isAll = state.graphScope === 'all', mk = state.currentMonth;
+  document.getElementById('gTabActive').classList.toggle('active', !isAll);
+  document.getElementById('gTabAll').classList.toggle('active', isAll);
+  const all = calcAllSummary(mk), sh = getActiveShop(), c = calcShopSalary(sh.id, mk);
+  const W = 680;
+  // 1. Compare Bars
+  const rows = all.rows, maxC = Math.max(...rows.map(r => Math.max(r.net, r.paid)), 1000) * 1.15;
+  const gw = (W - 68) / Math.max(1, rows.length);
+  let cs = '<svg viewBox="0 0 ' + W + ' 200">';
+  rows.forEach((r, i) => {
+    const gx = 52 + i * gw + gw * 0.14, bw = Math.min(26, (gw * 0.7) / 3);
+    [['net', '#0284c7'], ['paid', '#16a34a'], ['due', '#dc2626']].forEach(([k, col], j) => {
+      const bh = r[k] > 0 ? Math.max(4, (r[k] / maxC) * 145) : 2;
+      cs += '<rect x="' + (gx + j * (bw + 2)).toFixed(1) + '" y="' + (165 - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + col + '"><title>' + escHtml(r.shopName + ' ' + k + ': ' + formatINR(r[k])) + '</title></rect>';
+    });
+    const nm = r.shopName.length > 11 ? r.shopName.slice(0, 10) + '..' : r.shopName;
+    cs += '<text x="' + (52 + i * gw + gw / 2).toFixed(1) + '" y="186" text-anchor="middle" font-size="10.5" fill="var(--text-soft)">' + escHtml(nm) + '</text>';
+  });
+  document.getElementById('gCompBox').innerHTML = cs + '</svg>';
+
+  // 2. Donut
+  const src = isAll ? all : c;
+  const sl = [['Present', src.present + src.wfh, '#02b502'], ['Half', src.half, '#ff7300'], ['Absent', src.absent, '#e53935'], ['Leave', src.leave, '#0284c7'], ['Holiday', src.holiday, '#7c3aed'], ['Off', src.weekoff, '#94a3b8']].filter(x => x[1] > 0);
+  const tot = sl.reduce((a, b) => a + b[1], 0);
+  document.getElementById('gDonutSub').textContent = (isAll ? 'All Shops' : sh.name) + ' • ' + tot + ' marked';
+  let ds = '<svg width="145" height="145" viewBox="0 0 145 145">';
+  if (!tot) ds += '<circle cx="72.5" cy="72.5" r="48" fill="none" stroke="rgba(148,163,184,0.3)" stroke-width="18"/>';
+  else { let cum = 0, ci = 2 * Math.PI * 48; sl.forEach(([l, v, cl]) => { const sg = (v / tot) * ci; ds += '<circle cx="72.5" cy="72.5" r="48" fill="none" stroke="' + cl + '" stroke-width="18" stroke-dasharray="' + sg.toFixed(1) + ' ' + ci.toFixed(1) + '" stroke-dashoffset="' + (-cum).toFixed(1) + '" transform="rotate(-90 72.5 72.5)"/>'; cum += sg; }); }
+  ds += '<text x="72.5" y="77" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text)">' + src.paidDays.toFixed(1) + 'd</text></svg>';
+  document.getElementById('gDonutBox').innerHTML = ds + '<div style="font-size:12.5px;line-height:1.7;">' + (sl.map(([l, v, cl]) => '<div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + cl + ';margin-right:6px;"></span><b>' + l + ':</b> ' + v + '</div>').join('') || 'No entries') + '</div>';
+
+  // 3. Daily Hours
+  const maxH = Math.max(c.shiftHrs + 2, ...c.daily.map(d => safePosNum(d.rec?.workHours, 0)), 10);
+  const bwD = (W - 44) / c.totalDays;
+  let gs = '<svg viewBox="0 0 ' + W + ' 185">';
+  c.daily.forEach((it, i) => {
+    const h = safePosNum(it.rec?.workHours, 0), bh = it.rec ? Math.max(6, (h / maxH) * 135) : 3;
+    const tip = it.dk + ': ' + (it.rec ? (statusLbl(it.rec.status) + ' • ' + h + 'h • ' + formatINR(it.estPay)) : 'Unmarked');
+    gs += '<rect x="' + (32 + i * bwD + 1.5).toFixed(1) + '" y="' + (155 - bh).toFixed(1) + '" width="' + Math.max(4, bwD - 3).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" fill="' + (it.rec ? statusCol(it.rec.status) : 'rgba(148,163,184,0.22)') + '" data-tip="' + escHtml(tip) + '" onclick="ctxTargetDate=\'' + it.dk + '\';openTimeModal()" onmouseenter="document.getElementById(\'gDailyTip\').textContent=this.getAttribute(\'data-tip\')"><title>' + escHtml(tip) + '</title></rect>';
+    if ((i + 1) === 1 || (i + 1) % 3 === 0 || (i + 1) === c.totalDays) gs += '<text x="' + (32 + i * bwD + bwD / 2).toFixed(1) + '" y="172" text-anchor="middle" font-size="9.5" fill="var(--text-soft)">' + (i + 1) + '</text>';
+  });
+  document.getElementById('gDailyBox').innerHTML = gs + '</svg>';
+
+  // 4. Yearly Net vs Paid
+  const yr = mk.slice(0, 4);
+  document.getElementById('gYearlyTitle').textContent = yr + ' — Net vs Paid';
+  const yData = Array.from({ length: 12 }, (_, i) => { const mKey = yr + '-' + pad2(i + 1); const s = isAll ? calcAllSummary(mKey) : calcShopSalary(sh.id, mKey); return { lbl: monthShort(i), net: s.net, paid: s.paid, due: s.due }; });
+  const maxY = Math.max(...yData.map(x => Math.max(x.net, x.paid)), 1000) * 1.12, bwY = (W - 44) / 12;
+  let ys = '<svg viewBox="0 0 ' + W + ' 195">';
+  yData.forEach((d, i) => {
+    const x = 32 + i * bwY + 6, w = Math.max(7, (bwY - 14) / 2);
+    const hN = d.net > 0 ? Math.max(4, (d.net / maxY) * 145) : 2, hP = d.paid > 0 ? Math.max(4, (d.paid / maxY) * 145) : 2;
+    const tip = d.lbl + ' ' + yr + ': Net ' + formatINR(d.net) + ' | Paid ' + formatINR(d.paid) + ' | Due ' + formatINR(d.due);
+    ys += '<rect x="' + x.toFixed(1) + '" y="' + (165 - hN).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hN.toFixed(1) + '" rx="2" fill="#0284c7" data-tip="' + escHtml(tip) + '" onclick="document.getElementById(\'gYearlyTip\').textContent=this.getAttribute(\'data-tip\')"><title>' + escHtml(tip) + '</title></rect>';
+    ys += '<rect x="' + (x + w + 2).toFixed(1) + '" y="' + (165 - hP).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hP.toFixed(1) + '" rx="2" fill="#16a34a"/>';
+    ys += '<text x="' + (x + w).toFixed(1) + '" y="182" text-anchor="middle" font-size="9.5" fill="var(--text-soft)">' + d.lbl + '</text>';
+  });
+  document.getElementById('gYearlyBox').innerHTML = ys + '</svg>';
+}
+
+/* Salary, Advance, Full Pay & Payslip */
+function switchSalTab(t, btn) {
+  document.querySelectorAll('#sal-tabs .tab[data-st]').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('sal-slip-wrap').style.display = t === 'slip' ? 'block' : 'none';
+  document.getElementById('sal-ledger-wrap').style.display = t === 'ledger' ? 'block' : 'none';
+  document.getElementById('sal-config-wrap').style.display = t === 'config' ? 'block' : 'none';
+  renderSalary();
+}
+function togglePayslipScope() { state.payslipScope = state.payslipScope === 'all' ? 'active' : 'all'; renderSalary(); }
+function toggleSalBasis() {
+  const d = document.getElementById('salPayType').value === 'daily';
+  document.getElementById('salDailyWrap').style.display = d ? 'block' : 'none';
+  document.querySelectorAll('.sal-mo').forEach(e => { e.style.display = d ? 'none' : 'block'; });
+}
+function renderSalary() {
+  const sh = getActiveShop(), isAll = state.payslipScope === 'all', mk = state.currentMonth;
+  document.getElementById('btnSalScope').textContent = isAll ? 'Scope: All Shops' : ('Scope: ' + sh.name.slice(0, 10));
+  document.getElementById('salCfgShop').textContent = sh.name;
+  document.getElementById('salPayType').value = sh.payType || 'monthly';
+  document.getElementById('salDailyRate').value = safePosNum(sh.dailyRate, 600);
+  document.getElementById('salBasic').value = safePosNum(sh.basicSalary, 0);
+  document.getElementById('salHra').value = safePosNum(sh.hra, 0);
+  document.getElementById('salOther').value = safePosNum(sh.otherAllowance, 0);
+  document.getElementById('salDivisor').value = sh.salaryDivisorMode || 'calendar';
+  document.getElementById('salOtFixed').value = safePosNum(sh.otFixedRate, 0);
+  document.getElementById('salLateFixed').value = safePosNum(sh.lateFixedAmount, 0);
+  document.getElementById('salPf').value = safePosNum(sh.pf, 0);
+  document.getElementById('salPaidHol').checked = sh.paidHolidays !== false;
+  document.getElementById('salPaidWO').checked = sh.paidWeekOff !== false;
+  toggleSalBasis();
+
+  if (!document.getElementById('advDate').value) document.getElementById('advDate').value = todayKey();
+  document.getElementById('advSalMonth').value = mk;
+  document.getElementById('advMonthLbl').textContent = monthLabelShort(mk);
+  const led = state.advances.filter(a => (a.salaryMonth || (a.date || '').slice(0, 7)) === mk && (isAll || (a.shopId || state.shops[0].id) === sh.id));
+  document.getElementById('advTbody').innerHTML = led.map(a =>
+    '<tr><td>' + escHtml(a.date) + '</td><td>' + escHtml(getShopById(a.shopId).name) + '</td><td><span class="badge ' + (a.type === 'advance' || a.type === 'deduction' ? 'b-err' : (a.type === 'payment' ? 'b-info' : 'b-ok')) + '">' + a.type.toUpperCase() + '</span></td><td>' + escHtml(a.mode || '') + '</td><td class="num"><b>' + formatINR(a.amount) + '</b></td><td>' + escHtml(a.note || '') + '</td><td><button class="btn btn-red btn-sm" onclick="delAdv(\'' + escHtml(a.id) + '\')">×</button></td></tr>'
+  ).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;">No entries.</td></tr>';
+
+  if (isAll) {
+    const all = calcAllSummary(mk), sc = all.payStatus === 'FULL PAID' ? '' : (all.payStatus === 'PARTIAL' ? 'partial' : 'unpaid');
+    document.getElementById('payslipPaper').innerHTML =
+      '<div class="ps-hd"><div><b style="font-size:18px;">ALL SHOPS CONSOLIDATED PAYSLIP</b><div style="font-size:12px;color:#475569;">' + escHtml(state.settings.empName) + ' • ' + state.shops.length + ' Shops</div></div><div style="text-align:right;"><b>' + monthNameLong(mk) + '</b><br><span class="ps-stamp ' + sc + '">' + all.payStatus + '</span></div></div>' +
+      '<table class="ps-tbl"><thead><tr><th>Shop</th><th class="num">Days</th><th class="num">Net</th><th class="num">Paid</th><th class="num">Due</th></tr></thead><tbody>' +
+      all.rows.map(r => '<tr><td>' + escHtml(r.shopIcon + ' ' + r.shopName) + '</td><td class="num">' + r.paidDays.toFixed(1) + '</td><td class="num">' + formatINR(r.net) + '</td><td class="num">' + formatINR(r.paid) + '</td><td class="num"><b>' + formatINR(r.due) + '</b></td></tr>').join('') +
+      '<tr style="font-weight:900;background:#f1f5f9;"><td>TOTAL</td><td class="num">' + all.paidDays.toFixed(1) + '</td><td class="num">' + formatINR(all.net) + '</td><td class="num">' + formatINR(all.paid) + '</td><td class="num">' + formatINR(all.due) + '</td></tr></tbody></table>' +
+      '<div class="ps-net"><div><b>Total Net Payable</b><div style="font-size:11px;color:#166534;">' + numWords(all.net) + '</div></div><b style="font-size:20px;color:#14532d;">' + formatINR(all.net) + '</b></div>' +
+      '<div class="ps-pay3"><div><b>Net</b><br>' + formatINR(all.net) + '</div><div><b>Paid</b><br><span style="color:#16a34a;">' + formatINR(all.paid) + '</span></div><div><b>Due</b><br><span style="color:#dc2626;">' + formatINR(all.due) + '</span></div></div>' +
+      '<div class="ps-signs"><span>Employee Sign</span><span>Authorized Sign</span></div>';
+  } else {
+    const c = calcShopSalary(sh.id, mk), sc = c.payStatus === 'FULL PAID' ? '' : (c.payStatus === 'PARTIAL' ? 'partial' : 'unpaid');
+    document.getElementById('payslipPaper').innerHTML =
+      '<div class="ps-hd"><div><b style="font-size:18px;">' + escHtml(sh.name) + '</b><div style="font-size:12px;color:#475569;">' + escHtml(sh.address || '') + '</div></div><div style="text-align:right;"><b>SALARY SLIP — ' + monthNameLong(mk) + '</b><br><span class="ps-stamp ' + sc + '">' + c.payStatus + '</span></div></div>' +
+      '<div class="ps-meta"><div><b>Name:</b> ' + escHtml(state.settings.empName) + '</div><div><b>Basis:</b> ' + (c.payType === 'daily' ? ('Per-Day ₹' + c.perDay) : ('Monthly ₹' + c.grossFixed)) + '</div><div><b>Present/Half/Abs:</b> ' + (c.present + c.wfh) + ' / ' + c.half + ' / ' + c.absent + '</div><div><b>Paid Days / OT:</b> ' + c.paidDays.toFixed(1) + ' / ' + c.otHours + 'h</div></div>' +
+      '<table class="ps-tbl"><thead><tr><th>Earnings</th><th class="num">₹</th><th>Deductions</th><th class="num">₹</th></tr></thead><tbody>' +
+      '<tr><td>Earned Salary</td><td class="num">' + formatINR(c.earnedFixed) + '</td><td>Advance Taken</td><td class="num">' + formatINR(c.adv) + '</td></tr>' +
+      '<tr><td>Overtime (' + c.otHours + 'h)</td><td class="num">' + formatINR(c.otPay) + '</td><td>PF / Tax</td><td class="num">' + formatINR(c.pf) + '</td></tr>' +
+      '<tr><td>Bonus / Reimb</td><td class="num">' + formatINR(c.bonus + c.reimb) + '</td><td>Late / Fine</td><td class="num">' + formatINR(c.lateCut + c.otherDed) + '</td></tr>' +
+      '<tr style="font-weight:800;background:#f8fafc;"><td>Gross Earnings</td><td class="num">' + formatINR(c.totalEarn) + '</td><td>Total Deductions</td><td class="num">' + formatINR(c.totalDed) + '</td></tr></tbody></table>' +
+      '<div class="ps-net"><div><b>Net Payable Salary</b><div style="font-size:11px;color:#166534;">' + numWords(c.net) + '</div></div><b style="font-size:20px;color:#14532d;">' + formatINR(c.net) + '</b></div>' +
+      '<div class="ps-pay3"><div><b>Net Payable</b><br>' + formatINR(c.net) + '</div><div><b>Already Paid</b><br><span style="color:#16a34a;">' + formatINR(c.paid) + '</span></div><div><b>Balance Due</b><br><span style="color:' + (c.due > 0 ? '#dc2626' : '#16a34a') + ';">' + formatINR(c.due) + '</span></div></div>' +
+      '<div class="ps-signs"><span>Employee Sign</span><span>Authorized Sign</span></div>' +
+      '<div style="text-align:center;font-size:10px;color:#64748b;margin-top:14px;">Self Attendance Simple v4.0 &copy; 2026 ApnaSuhil Digital Point</div>';
+  }
+}
+function saveSalaryConfig() {
+  const sh = getActiveShop();
+  sh.payType = document.getElementById('salPayType').value;
+  sh.dailyRate = safePosNum(document.getElementById('salDailyRate').value, 0);
+  sh.basicSalary = safePosNum(document.getElementById('salBasic').value, 0);
+  sh.hra = safePosNum(document.getElementById('salHra').value, 0);
+  sh.da = 0; sh.otherAllowance = safePosNum(document.getElementById('salOther').value, 0);
+  sh.salaryDivisorMode = document.getElementById('salDivisor').value;
+  sh.otFixedRate = safePosNum(document.getElementById('salOtFixed').value, 0);
+  sh.otMode = sh.otFixedRate > 0 ? 'fixed' : 'multiplier';
+  sh.lateFixedAmount = safePosNum(document.getElementById('salLateFixed').value, 0);
+  sh.pf = safePosNum(document.getElementById('salPf').value, 0);
+  sh.paidHolidays = document.getElementById('salPaidHol').checked;
+  sh.paidWeekOff = document.getElementById('salPaidWO').checked;
+  saveState(); renderSalary(); toast('Pay rules saved!', 'ok');
+}
+function addAdvanceEntry() {
+  const dt = document.getElementById('advDate').value, amt = safePosNum(document.getElementById('advAmt').value, 0);
+  if (!dt || amt <= 0) { toast('Sahi date & amount dalein.', 'err'); return; }
+  state.advances.push({ id: 'TXN-' + Date.now(), shopId: state.activeShopId, date: dt, salaryMonth: document.getElementById('advSalMonth').value || dt.slice(0, 7), type: document.getElementById('advType').value, mode: document.getElementById('advMode').value, amount: amt, note: document.getElementById('advNote').value.trim(), createdAt: new Date().toISOString() });
+  document.getElementById('advAmt').value = ''; document.getElementById('advNote').value = '';
+  saveState(); renderSalary(); toast('Entry saved!', 'ok');
+}
+function delAdv(id) { state.advances = state.advances.filter(a => a.id !== id); saveState(); renderSalary(); }
+
+function openPayModal(sid) {
+  const sel = document.getElementById('pmShop');
+  sel.innerHTML = state.shops.map(s => '<option value="' + escHtml(s.id) + '">' + escHtml(s.name) + '</option>').join('');
+  sel.value = sid || state.activeShopId;
+  document.getElementById('pmMonth').value = state.currentMonth;
+  document.getElementById('pmType').value = 'payment';
+  document.getElementById('pmDate').value = todayKey();
+  document.getElementById('pmNote').value = '';
+  updatePmHint(); openModal('payModal');
+}
+function updatePmHint() {
+  const c = calcShopSalary(document.getElementById('pmShop').value, document.getElementById('pmMonth').value || state.currentMonth);
+  document.getElementById('pmHint').innerHTML = 'Net: <b>' + formatINR(c.net) + '</b> | Paid: <b>' + formatINR(c.paid) + '</b> | Due: <b style="color:var(--danger);">' + formatINR(c.due) + '</b>';
+  if (document.getElementById('pmType').value === 'payment' && c.due > 0) document.getElementById('pmAmt').value = c.due;
+}
+function savePayModal() {
+  const sid = document.getElementById('pmShop').value, mk = document.getElementById('pmMonth').value || state.currentMonth;
+  const tp = document.getElementById('pmType').value, dt = document.getElementById('pmDate').value || todayKey(), amt = safePosNum(document.getElementById('pmAmt').value, 0);
+  if (amt <= 0) { toast('Amount 0 se zyada rakhein.', 'err'); return; }
+  state.advances.push({ id: 'TXN-' + Date.now(), shopId: sid, date: dt, salaryMonth: mk, type: tp, mode: document.getElementById('pmMode').value, amount: amt, note: document.getElementById('pmNote').value.trim(), createdAt: new Date().toISOString() });
+  addNotif('payment', 'pay|' + Date.now(), (tp === 'payment' ? 'Paid: ' : 'Advance: ') + getShopById(sid).name, formatINR(amt) + ' (' + mk + ')');
+  closeModal('payModal'); saveState(); renderCurrentView(); toast('Payment saved: ' + formatINR(amt), 'ok');
+}
+
+function payslipText() {
+  const mk = state.currentMonth;
+  if (state.payslipScope === 'all') {
+    const all = calcAllSummary(mk);
+    return ['🧾 *ALL SHOPS SALARY — ' + monthLabelShort(mk) + '*', 'Name: ' + state.settings.empName, ...all.rows.map(r => '• ' + r.shopName + ': ' + r.paidDays.toFixed(1) + 'd | Net ' + formatINR(r.net) + ' | Paid ' + formatINR(r.paid) + ' | Due ' + formatINR(r.due)), '*TOTAL NET:* ' + formatINR(all.net), '*PAID:* ' + formatINR(all.paid) + ' | *DUE:* ' + formatINR(all.due), 'Status: ' + all.payStatus].join('\n');
+  }
+  const sh = getActiveShop(), c = calcShopSalary(sh.id, mk);
+  return ['🧾 *SALARY SLIP — ' + monthLabelShort(mk) + '*', '*' + sh.name + '* (' + state.settings.empName + ')', 'P:' + (c.present + c.wfh) + ' H:' + c.half + ' A:' + c.absent + ' OT:' + c.otHours + 'h', 'Earned: ' + formatINR(c.earnedFixed) + ' | OT: ' + formatINR(c.otPay), 'Advance/Ded: -' + formatINR(c.totalDed), '*NET:* ' + formatINR(c.net) + ' | *PAID:* ' + formatINR(c.paid) + ' | *DUE:* ' + formatINR(c.due), 'Status: *' + c.payStatus + '*'].join('\n');
+}
+function sharePayslipWhatsApp() { if (!navigator.onLine) { toast('Offline: WhatsApp unavailable — Copy/.TXT/PDF use karein.', 'warn'); return; } window.open('https://wa.me/?text=' + encodeURIComponent(payslipText()), '_blank', 'noopener,noreferrer'); }
+function copyPayslipText() {
+  const t = payslipText();
+  const fb = () => { try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied!', 'ok'); } catch (e) { toast('Copy blocked.', 'warn'); } };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(() => toast('Copied!', 'ok')).catch(fb); else fb();
+}
+function downloadPayslipTxt() { dlBlob(payslipText(), 'Payslip_' + state.currentMonth + '.txt', 'text/plain;charset=utf-8'); }
+
+/* Panchang & Festivals */
+function renderPanchangView(dk) {
+  const p = getPanchangForDate(dk), fs = getFestivalsForDate(dk);
+  document.getElementById('pnDateTitle').textContent = dk + ' — ' + p.vaar;
+  document.getElementById('pnFests').innerHTML = fs.length ? fs.map(f => '<span class="badge b-warn" style="margin:2px 4px 2px 0;">🪔 ' + escHtml(f.name) + '</span>').join('') : '<span class="muted">No major festival on this date.</span>';
+  document.getElementById('pnGrid').innerHTML = [
+    ['Tithi', p.paksha + ' • ' + p.tithiName + (p.tithiEnd ? ('<br><small class="muted">till ' + p.tithiEnd + '</small>') : '')],
+    ['Nakshatra', p.nakshatra], ['Maas', p.maasPurnimanta + ' (VS ' + p.vikramSamvat + ')'], ['Yoga / Karana', p.yoga + ' / ' + p.karana],
+    ['Sunrise / Sunset', p.sunriseStr + ' / ' + p.sunsetStr], ['Rahu Kaal / Abhijit', p.rahuKaal + '<br><small class="muted">Abhijit: ' + p.abhijitMuhurat + '</small>']
+  ].map(([k, v]) => '<div class="pkv"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join('');
+}
+function renderPanchangFestList() {
+  const y = Number(document.getElementById('pnYearSel').value || 2026), rows = [];
+  for (let m = 1; m <= 12; m++) for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+    const dk = y + '-' + pad2(m) + '-' + pad2(d), p = getPanchangForDate(dk);
+    getFestivalsForDate(dk).filter(f => f.category === 'major' || f.category === 'national' || f.category === 'custom' || f.name.includes('Ekadashi') || f.name.includes('Purnima')).forEach(f => {
+      rows.push('<tr><td><b>' + dk + '</b></td><td>' + escHtml(f.name) + '</td><td><span class="badge b-info">' + f.category + '</span></td><td>' + p.tithiShort + '</td><td>' + (f.source === 'custom' ? '<button class="btn btn-red btn-sm" onclick="delFest(\'' + escHtml(f.id) + '\')">×</button>' : '<button class="btn btn-ghost btn-sm" onclick="ctxTargetDate=\'' + dk + '\';quickSetDate(\'holiday\')">Hol</button>') + '</td></tr>');
+    });
+  }
+  document.getElementById('pnFestTbody').innerHTML = rows.join('') || '<tr><td colspan="5" class="muted">No items.</td></tr>';
+}
+function openFestModal() { document.getElementById('fmDate').value = state.selectedDate || todayKey(); document.getElementById('fmName').value = ''; openModal('festModal'); }
+function saveFestModal() { const dt = document.getElementById('fmDate').value, nm = document.getElementById('fmName').value.trim(); if (!dt || !nm) return; state.customFestivals.push({ id: 'CF-' + Date.now(), date: dt, name: nm, category: 'custom', repeat: document.getElementById('fmRep').checked }); closeModal('festModal'); saveState(); renderCurrentView(); toast('Festival added!', 'ok'); }
+function delFest(id) { state.customFestivals = state.customFestivals.filter(x => x.id !== id); saveState(); renderPanchangFestList(); }
+function autoMarkFestivalHolidays() {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), mk = state.currentMonth; let c = 0;
+  for (let d = 1; d <= daysInMonth(mk); d++) { const dk = mk + '-' + pad2(d); if (sAtt[dk]) continue; const m = getFestivalsForDate(dk).find(f => f.category === 'major' || f.category === 'national'); if (m) { sAtt[dk] = { shopId: sh.id, date: dk, status: 'holiday', mode: 'manual', note: m.name, workHours: 0, otHours: 0 }; c++; } }
+  saveState(); renderCurrentView(); toast(c + ' Holidays marked!', 'ok');
+}
+function autoMarkWeekOffs() {
+  const sh = getActiveShop(), w = Number(sh.weekOffDay); if (w < 0) return; const sAtt = getShopAtt(sh.id), mk = state.currentMonth; let c = 0;
+  for (let d = 1; d <= daysInMonth(mk); d++) { const dk = mk + '-' + pad2(d); if (!sAtt[dk] && parseDateKey(dk).getDay() === w) { sAtt[dk] = { shopId: sh.id, date: dk, status: 'weekoff', mode: 'manual', note: 'Weekly Off', workHours: 0, otHours: 0 }; c++; } }
+  saveState(); renderCurrentView(); toast(c + ' Week Offs marked!', 'ok');
+}
+
+/* Notifications */
+function playChime() {
+  if (!state.settings.notifications.soundEnabled) return;
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ctx = new AC(), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(660, ctx.currentTime); g.gain.setValueAtTime(0.06, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.31); } catch (e) {}
+}
+function addNotif(type, key, title, body) {
+  if (!state.settings.notifications.enabled) return false;
+  if (key && state.notificationsLog.some(n => n.key === key)) return false;
+  state.notificationsLog.unshift({ id: 'NF-' + Date.now() + '-' + Math.floor(Math.random() * 99), key, type, title, body, at: new Date().toLocaleString('en-IN'), read: false });
+  state.notificationsLog = state.notificationsLog.slice(0, 50);
+  playChime(); toast('🔔 ' + title, type === 'warn' ? 'warn' : 'ok');
+  if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body }); } catch (e) {} }
+  updateHeader(); return true;
+}
+function checkSmartNotifs() {
+  const ns = state.settings.notifications; if (!ns?.enabled) return;
+  const now = new Date(), tk = todayKey(), cur = now.getHours() * 60 + now.getMinutes(); let added = false;
+  Object.keys(state.activePunches).forEach(sid => { const ap = state.activePunches[sid]; if (ap?.date && ap.date !== tk && addNotif('warn', 'ov|' + sid + '|' + ap.date, 'Open Punch: ' + getShopById(sid).name, 'Pending from ' + ap.date)) added = true; });
+  const im = timeStrToMin(ns.punchInTime);
+  if (im != null && cur >= im && cur <= im + 45) state.shops.forEach(s => { if (!getShopAtt(s.id)[tk] && !state.activePunches[s.id] && addNotif('rem', 'in|' + s.id + '|' + tk, 'Punch-In Reminder', s.name)) added = true; });
+  const om = timeStrToMin(ns.punchOutTime);
+  if (om != null && cur >= om && cur <= om + 60) state.shops.forEach(s => { if (state.activePunches[s.id]?.date === tk && addNotif('rem', 'out|' + s.id + '|' + tk, 'Punch-Out Reminder', s.name)) added = true; });
+  if (ns.alertsEnabled) {
+    getFestivalsForDate(tk).filter(f => f.category === 'major' || f.category === 'national').forEach(f => { if (addNotif('fest', 'f|' + tk + '|' + f.name, 'Aaj: ' + f.name, 'Shubhkamnayein!')) added = true; });
+    const all = calcAllSummary(now.getDate() <= 5 ? prevMonthKey(tk.slice(0, 7)) : tk.slice(0, 7));
+    if ((now.getDate() <= 5 || now.getDate() >= daysInMonth(tk.slice(0, 7)) - 2) && all.due > 0 && addNotif('pay', 'd|' + tk, 'Salary Due Alert', 'Pending: ' + formatINR(all.due))) added = true;
+  }
+  if (added) saveState(true);
+}
+function renderNotifs() {
+  const ns = state.settings.notifications;
+  document.getElementById('nEnabled').checked = ns.enabled !== false;
+  document.getElementById('nSound').checked = ns.soundEnabled !== false;
+  document.getElementById('nAlerts').checked = ns.alertsEnabled !== false;
+  document.getElementById('nInTime').value = ns.punchInTime || '11:00';
+  document.getElementById('nOutTime').value = ns.punchOutTime || '21:00';
+  document.getElementById('nPushState').textContent = 'Notification' in window ? ('Permission: ' + Notification.permission) : 'Not supported';
+  document.getElementById('notifListWrap').innerHTML = state.notificationsLog.map(n =>
+    '<div style="padding:9px 11px;border-radius:10px;background:var(--surface-2);border-left:4px solid ' + (n.read ? 'transparent' : '#16a34a') + ';margin-bottom:7px;display:flex;justify-content:space-between;gap:8px;"><div><b>' + escHtml(n.title) + '</b><div class="muted">' + escHtml(n.body) + ' • ' + escHtml(n.at) + '</div></div>' + (n.read ? '' : '<button class="btn btn-ghost btn-sm" onclick="markNRead(\'' + escHtml(n.id) + '\')">OK</button>') + '</div>'
+  ).join('') || '<div class="muted" style="text-align:center;padding:18px;">No notifications yet.</div>';
+}
+function saveNotifSettings() { state.settings.notifications = { enabled: document.getElementById('nEnabled').checked, soundEnabled: document.getElementById('nSound').checked, alertsEnabled: document.getElementById('nAlerts').checked, punchInTime: document.getElementById('nInTime').value || '11:00', punchOutTime: document.getElementById('nOutTime').value || '21:00' }; saveState(); toast('Saved!', 'ok'); }
+function reqPushPerm() { if ('Notification' in window) Notification.requestPermission().then(() => renderNotifs()); }
+function testNotif() { addNotif('rem', 't|' + Date.now(), 'Test Alert', 'Notification & Sound working!'); saveState(true); renderNotifs(); }
+function markNRead(id) { const n = state.notificationsLog.find(x => x.id === id); if (n) n.read = true; saveState(true); renderNotifs(); updateHeader(); }
+function markAllNotifsRead() { state.notificationsLog.forEach(n => { n.read = true; }); saveState(true); renderNotifs(); updateHeader(); }
+function clearAllNotifs() { state.notificationsLog = []; saveState(true); renderNotifs(); updateHeader(); }
+
+/* Settings, Drive Backup & Offline Tools */
+function renderSettings() {
+  const s = state.settings;
+  document.getElementById('stLive').checked = Boolean(s.enableLiveMode);
+  document.getElementById('stGps').checked = Boolean(s.enableGps);
+  document.getElementById('stSelfie').checked = Boolean(s.enableSelfie);
+  document.getElementById('stShowFest').checked = Boolean(s.showFestDot);
+  document.getElementById('stTheme').value = s.themeMode || 'light';
+  document.getElementById('stName').value = s.empName || '';
+  document.getElementById('stPhone').value = s.phone || '';
+  document.getElementById('stBank').value = s.bankInfo || '';
+  const cSel = document.getElementById('stCity');
+  if (cSel) { const m = Array.from(cSel.options).find(o => Math.abs(parseFloat(o.value.split(',')[0]) - Number(s.lat)) < 0.05 && Math.abs(parseFloat(o.value.split(',')[1]) - Number(s.lon)) < 0.05); if (m) cSel.value = m.value; }
+  document.getElementById('stGasUrl').value = s.gasUrl || '';
+  document.getElementById('stAutoSync').checked = s.autoSync !== false;
+  document.getElementById('cloudStatusTxt').textContent = s.gasUrl ? ('URL Set • Last Sync: ' + (s.lastCloudSyncAt || 'Not yet')) : 'Offline local mode active.';
+  document.getElementById('offlineHealthTxt').textContent = (navigator.onLine ? '🟢 Online' : '🟠 Offline') + ' • Storage: ' + (idbHandle ? 'localStorage + IDB' : 'localStorage') + ' • Cache: ' + swState;
+  document.getElementById('shiftChipsWrap').innerHTML = (s.shiftPresets || []).map(p => '<span class="badge b-info">' + escHtml(p.name) + ' (' + p.start + '-' + p.end + ') <button style="border:none;background:none;cursor:pointer;font-weight:900;color:inherit;" onclick="delShift(\'' + escHtml(p.id) + '\')">×</button></span>').join('');
+}
+function applyCityPreset() { const p = document.getElementById('stCity').value.split(','); state.settings.lat = Number(p[0]); state.settings.lon = Number(p[1]); state.settings.cityName = p[2]; Object.keys(PANCHANG_CACHE).forEach(k => delete PANCHANG_CACHE[k]); }
+function saveGeneralSettings() {
+  const s = state.settings;
+  s.enableLiveMode = document.getElementById('stLive').checked;
+  s.enableGps = document.getElementById('stGps').checked;
+  s.enableSelfie = document.getElementById('stSelfie').checked;
+  s.showFestDot = document.getElementById('stShowFest').checked;
+  s.themeMode = document.getElementById('stTheme').value;
+  s.empName = document.getElementById('stName').value.trim() || 'Self';
+  s.phone = document.getElementById('stPhone').value.trim();
+  s.bankInfo = document.getElementById('stBank').value.trim();
+  saveState(); applyTheme(); toast('Settings saved!', 'ok');
+}
+function addShiftPreset() {
+  const n = document.getElementById('newShName').value.trim(), st = document.getElementById('newShStart').value, en = document.getElementById('newShEnd').value;
+  if (!n) return; state.settings.shiftPresets.push({ id: 'sh_' + Date.now(), name: n, start: st, end: en, hours: calcHrs(st, en, 0) || 8 });
+  document.getElementById('newShName').value = ''; saveState(); renderSettings();
+}
+function delShift(id) { if (state.settings.shiftPresets.length <= 1) return; state.settings.shiftPresets = state.settings.shiftPresets.filter(p => p.id !== id); saveState(); renderSettings(); }
+
+async function saveGasAndTest() {
+  const u = document.getElementById('stGasUrl').value.trim();
+  if (u && !safeHttpUrl(u)) { toast('Valid https:// URL dalein.', 'err'); return; }
+  state.settings.gasUrl = u; state.settings.autoSync = document.getElementById('stAutoSync').checked; saveState(true);
+  if (!u || !navigator.onLine) { toast(u ? 'Saved (Offline).' : 'Local mode active.', 'warn'); renderSettings(); return; }
+  try { const r = await fetchTO(u + (u.includes('?') ? '&' : '?') + 'action=ping'); const j = await r.json(); document.getElementById('cloudStatusTxt').textContent = j.ok ? ('✅ Connected: ' + j.sheetName + ' (v' + (j.version || '?') + ')') : ('❌ ' + j.error); toast(j.ok ? 'Connected!' : j.error, j.ok ? 'ok' : 'err'); } catch (e) { toast('Connect failed: ' + e.message, 'err'); }
+}
+async function flushOfflineSync(silent) {
+  if (!state.settings.gasUrl || !navigator.onLine || isSyncInFlight) return;
+  isSyncInFlight = true; updateStrip();
+  try {
+    const ok = await pushAllToCloud(true);
+    for (const p of await getUnsyncedSelfies()) await uploadSelfieAsync(p.shopId || state.shops[0].id, p.dateStr, p.type, p.dataUrl);
+    if (!silent) toast(ok ? 'Synced!' : 'Sync incomplete', ok ? 'ok' : 'warn');
+  } finally { isSyncInFlight = false; updateStrip(); }
+}
+async function pushAllToCloud(silent) {
+  const u = state.settings.gasUrl; if (!u || !navigator.onLine) { if (!silent) toast('Offline / No URL.', 'warn'); return false; }
+  try {
+    const r = await fetchTO(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncAll', data: getSnap() }) }, 18000);
+    const j = await r.json();
+    if (j.ok) { state.settings.lastCloudSyncAt = j.savedAt; state.syncMeta.dirty = false; saveState(true); if (!silent) toast('Synced to Sheets!', 'ok'); return true; }
+  } catch (e) { if (!silent) toast('Sync failed.', 'warn'); }
+  return false;
+}
+function pullAllFromCloud() {
+  const u = state.settings.gasUrl; if (!u || !navigator.onLine) { toast('Offline / No URL.', 'warn'); return; }
+  const go = async () => {
+    try { const r = await fetchTO(u + (u.includes('?') ? '&' : '?') + 'action=loadAll', {}, 18000); const j = await r.json(); if (j.ok && j.data) { j.data.settings = Object.assign({}, state.settings, j.data.settings || {}, { gasUrl: u }); j.data.driveBackups = j.backups || []; migrateApply(j.data); state.syncMeta.dirty = false; saveState(true); applyTheme(); renderCurrentView(); toast('Pulled from Sheet!', 'ok'); } } catch (e) { toast('Pull failed.', 'err'); }
+  };
+  if (state.syncMeta.dirty) openConfirm('Unsynced Data!', 'Local offline changes overwrite ho sakte hain. Continue?', go); else go();
+}
+async function triggerDriveBackupNow() {
+  const u = state.settings.gasUrl; if (!u || !navigator.onLine) { toast('Internet + URL chahiye.', 'warn'); return; }
+  toast('Drive Backup ban raha hai...', '');
+  try { const r = await fetchTO(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'backupNow', month: state.currentMonth, data: getSnap() }) }, 28000); const j = await r.json(); toast(j.ok ? 'Drive Backup Saved!' : j.error, j.ok ? 'ok' : 'err'); } catch (e) { toast('Backup failed.', 'err'); }
+}
+async function uploadSelfieAsync(sid, dt, kind, dataUrl) {
+  try { const r = await fetchTO(state.settings.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'savePhoto', shopId: sid, date: dt, type: kind, dataUrl }) }, 20000); const j = await r.json(); const rec = getShopAtt(sid)[dt]; if (j.ok && j.photoUrl && rec) { if (kind === 'in') rec.photoInUrl = j.photoUrl; else rec.photoOutUrl = j.photoUrl; await markSelfieSynced(selfieKey(sid, dt, kind)); saveState(true); } } catch (e) {}
+}
+
+function dlBlob(c, f, m) { const u = URL.createObjectURL(new Blob([c], { type: m })); const a = document.createElement('a'); a.href = u; a.download = f; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 1500); }
+function downloadJsonBackup() { dlBlob(JSON.stringify({ app: 'Self Attendance Simple v4.0', exportedAt: new Date().toISOString(), data: getSnap() }, null, 2), 'Attendance_Simple_v4_Backup_' + state.currentMonth + '.json', 'application/json'); state.settings.lastLocalBackupAt = new Date().toLocaleString('en-IN'); saveState(true); toast('JSON Backup downloaded!', 'ok'); }
+function handleRestoreFile(e) {
+  const f = e.target.files?.[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = ev => { try { const p = JSON.parse(ev.target.result); migrateApply(p.data || p); saveState(); applyTheme(); renderCurrentView(); toast('Backup restored!', 'ok'); } catch (err) { toast('Invalid JSON.', 'err'); } e.target.value = ''; };
+  rd.readAsText(f);
+}
+function csvExport(lines, fn) { dlBlob('\uFEFF' + lines.map(r => r.map(c => { const s = String(c == null ? '' : c).replace(/"/g, '""'); return /[",\n\r]/.test(s) ? '"' + s + '"' : s; }).join(',')).join('\n'), fn, 'text/csv;charset=utf-8'); }
+function exportMonthlyCsv() {
+  const sh = getActiveShop(), mk = state.currentMonth, c = calcShopSalary(sh.id, mk);
+  const rows = [['Shop','Date','Status','Mode','Shift','In','Out','Hours','OT','GPS','Earned','Note']];
+  c.daily.forEach(d => { const r = d.rec; rows.push([sh.name, d.dk, r?.status || '', r?.mode || '', r?.shiftName || '', r?.inTime || '', r?.outTime || '', r?.workHours || 0, r?.otHours || 0, r?.gps || '', d.estPay, r?.note || '']); });
+  csvExport(rows, 'Attendance_' + mk + '.csv'); toast('CSV exported!', 'ok');
+}
+function exportAllShopsCsv() {
+  const mk = state.currentMonth, a = calcAllSummary(mk);
+  const rows = [['Shop','Type','PaidDays','NetINR','PaidINR','DueINR','Status']];
+  a.rows.forEach(r => rows.push([r.shopName, r.payType, r.paidDays.toFixed(1), r.net, r.paid, r.due, r.payStatus]));
+  csvExport(rows, 'AllShops_' + mk + '.csv'); toast('All Shops CSV exported!', 'ok');
+}
+function loadSampleDecData() {
+  const sh = getActiveShop(), sAtt = getShopAtt(sh.id), mk = state.currentMonth, lim = mk === todayKey().slice(0, 7) ? Math.max(1, new Date().getDate()) : daysInMonth(mk);
+  for (let d = 1; d <= lim; d++) {
+    const dk = mk + '-' + pad2(d); if (sAtt[dk]) continue;
+    sAtt[dk] = d === 6 ? { shopId: sh.id, date: dk, status: 'half', mode: 'manual', inTime: sh.shiftStart, workHours: sh.shiftHours / 2, otHours: 0 }
+      : { shopId: sh.id, date: dk, status: 'present', mode: d % 5 === 0 ? 'live' : 'manual', inTime: sh.shiftStart, outTime: sh.shiftEnd, workHours: sh.shiftHours, otHours: d === 13 ? 2 : 0 };
+  }
+  saveState(); renderCurrentView(); toast('Sample data loaded!', 'ok');
+}
+function resetAllData() {
+  openConfirm('Reset ALL?', 'Sabhi shops & attendance delete ho jayengi!', async () => {
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(SHADOW_KEY); } catch (e) {}
+    const db = await openIdb(); if (db) try { const tx = db.transaction(['app_state','selfies','pending_queue'], 'readwrite'); tx.objectStore('app_state').clear(); tx.objectStore('selfies').clear(); tx.objectStore('pending_queue').clear(); pendingPhotoCount = 0; } catch (e) {}
+    state.settings = cloneDefSettings(); state.shops = [Object.assign({}, DEFAULT_SHOP)]; state.activeShopId = 'shop_1';
+    state.attendance = { shop_1: {} }; state.advances = []; state.customFestivals = []; state.activePunches = {}; state.notificationsLog = []; state.driveBackups = [];
+    invalidateCaches(); applyTheme(); renderCurrentView(); toast('Cleared.', 'warn');
+  });
+}
+
+/* BOOTSTRAP */
+document.addEventListener('DOMContentLoaded', () => {
+  loadState(); applyTheme(); renderCurrentView();
+  document.getElementById('cfOkBtn').addEventListener('click', () => { closeModal('confirmModal'); if (cfCb) { const fn = cfCb; cfCb = null; fn(); } });
+  document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m) { stopCam(); m.classList.remove('open'); } }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { stopCam(); closeAllMenus(); document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); } });
+  window.addEventListener('pagehide', stopCam);
+  window.addEventListener('online', () => { updateStrip(); if (state.settings.gasUrl && (state.syncMeta.dirty || pendingPhotoCount > 0)) flushOfflineSync(false); });
+  window.addEventListener('offline', () => { updateStrip(); toast('Offline Mode — data safe hai.', 'warn'); });
+
+  openIdb().then(async () => { await tryRecoverIdb(); await refreshPending(); if (state.settings.gasUrl && navigator.onLine && (state.syncMeta.dirty || pendingPhotoCount > 0)) flushOfflineSync(true); });
+  if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+  setTimeout(checkSmartNotifs, 2200); setInterval(checkSmartNotifs, 60000);
+  setInterval(() => { if (state.settings.themeMode === 'auto') applyTheme(); }, 300000);
+
+  const host = (location.hostname || '').toLowerCase();
+  if (location.protocol === 'https:' && !host.includes('google.com') && !host.includes('googleusercontent.com')) {
+    const ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = './manifest.json'; document.head.appendChild(ml);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(() => { swState = 'Active'; }).catch(() => { swState = 'Unavailable'; });
+    }
+  }
+});
+</script>
+</body>
+</html>
